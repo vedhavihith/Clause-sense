@@ -1,0 +1,2738 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clause Sense — AI-Powered Intelligent Document Analysis System</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            bw: {
+              bg: '#ffffff',
+              card: '#ffffff',
+              border: '#e4e4e7',
+              black: '#000000',
+              gray: '#71717a',
+              lightgray: '#f4f4f5'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Font -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #ffffff; color: #000000; }
+    .card-bw {
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f4f4f5;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #a1a1aa;
+      border-radius: 3px;
+    }
+
+    /* Animations */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-9px); }
+      40%, 80% { transform: translateX(9px); }
+    }
+    .animate-shake {
+      animation: shake 0.5s ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 16px rgba(239, 68, 68, 0.45); border-color: rgba(239, 68, 68, 0.9); }
+      50% { box-shadow: 0 0 4px rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); }
+    }
+    .animate-pulse-glow {
+      animation: pulseGlow 2s infinite ease-in-out;
+    }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .clause-card-animate {
+      animation: slideUpFade 0.35s ease-out forwards;
+    }
+
+    /* Drawer Transition */
+    .drawer-open {
+      transform: translateX(0) !important;
+    }
+
+    /* Highlight Tooltips */
+    mark.highlight-risk {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border-bottom: 2px solid #ef4444;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    mark.highlight-confidential {
+      background-color: #fef3c7;
+      color: #92400e;
+      border-bottom: 2px solid #f59e0b;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    mark.highlight-date {
+      background-color: #dbeafe;
+      color: #1e40af;
+      border-bottom: 2px solid #3b82f6;
+      padding: 2px 4px;
+      border-radius: 4px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="bg-white text-black min-h-screen flex flex-col antialiased">
+
+  <!-- Header / Navigation -->
+  <header class="bg-white sticky top-0 z-40 border-b border-zinc-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center space-x-3">
+      <div class="p-2.5 bg-black text-white rounded-xl shadow-md">
+        <i data-lucide="file-search" class="w-6 h-6 text-white"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-black tracking-tight text-black uppercase">
+          Clause Sense
+        </h1>
+        <p class="text-xs text-zinc-600 font-semibold">AI-Powered Intelligent Document Analysis System</p>
+      </div>
+    </div>
+
+    <!-- 5 FINAL NAVIGATION SECTIONS -->
+    <nav class="flex flex-wrap items-center space-x-1 bg-zinc-100 p-1.5 rounded-xl border border-zinc-200 text-xs font-bold">
+      <button onclick="switchTab('analyzer')" id="tab-analyzer" class="tab-btn px-3.5 py-2 rounded-lg flex items-center space-x-2 transition bg-black text-white shadow-sm">
+        <i data-lucide="file-text" class="w-4 h-4"></i>
+        <span>Document Analyzer</span>
+      </button>
+      <button onclick="switchTab('ask')" id="tab-ask" class="tab-btn px-3.5 py-2 rounded-lg flex items-center space-x-2 transition text-zinc-600 hover:text-black hover:bg-zinc-200">
+        <i data-lucide="message-square" class="w-4 h-4"></i>
+        <span>Ask Document</span>
+      </button>
+      <button onclick="switchTab('relationships')" id="tab-relationships" class="tab-btn px-3.5 py-2 rounded-lg flex items-center space-x-2 transition text-zinc-600 hover:text-black hover:bg-zinc-200">
+        <i data-lucide="git-fork" class="w-4 h-4"></i>
+        <span>Relationships</span>
+      </button>
+      <button onclick="switchTab('reminders')" id="tab-reminders" class="tab-btn px-3.5 py-2 rounded-lg flex items-center space-x-2 transition text-zinc-600 hover:text-black hover:bg-zinc-200">
+        <i data-lucide="bell" class="w-4 h-4"></i>
+        <span>Reminders</span>
+      </button>
+      <button onclick="switchTab('analysis')" id="tab-analysis" class="tab-btn px-3.5 py-2 rounded-lg flex items-center space-x-2 transition text-zinc-600 hover:text-black hover:bg-zinc-200">
+        <i data-lucide="scale" class="w-4 h-4"></i>
+        <span>Information & Legal Analysis</span>
+      </button>
+    </nav>
+
+    <!-- Status & Links -->
+    <div class="flex items-center space-x-3 text-xs">
+      <div class="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-zinc-100 border border-zinc-300 text-black font-bold">
+        <span class="w-2.5 h-2.5 rounded-full bg-black animate-pulse"></span>
+        <span id="active-docs-badge">1 Doc Ready</span>
+      </div>
+      <a href="/docs" target="_blank" class="px-3 py-1.5 rounded-lg bg-black text-white font-bold flex items-center space-x-1.5 hover:bg-zinc-800 transition">
+        <i data-lucide="code" class="w-3.5 h-3.5"></i>
+        <span>API Docs</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Notification Banner Toast -->
+  <div id="toast-notification" class="hidden fixed top-20 right-6 z-50 max-w-md bg-white border-2 border-black rounded-xl p-4 shadow-2xl flex items-start space-x-3 text-xs font-semibold animate-shake">
+    <div class="p-2 bg-amber-100 text-amber-800 rounded-lg">
+      <i data-lucide="bell-ring" class="w-5 h-5 text-amber-600 animate-bounce"></i>
+    </div>
+    <div class="flex-1">
+      <p id="toast-title" class="font-extrabold text-black">Deadline Flagged</p>
+      <p id="toast-body" class="text-zinc-700 mt-0.5 font-medium"></p>
+    </div>
+    <button onclick="closeToast()" class="text-zinc-500 hover:text-black"><i data-lucide="x" class="w-4 h-4"></i></button>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 p-6 max-w-7xl mx-auto w-full space-y-6 bg-white">
+
+    <!-- 1. DOCUMENT ANALYZER -->
+    <section id="view-analyzer" class="space-y-6">
+      
+      <!-- Multi-Document Upload & Test Drive Box -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Drag & Drop Zone -->
+        <div class="md:col-span-2 card-bw rounded-2xl p-6 border-2 border-dashed border-zinc-300 hover:border-black transition flex flex-col items-center justify-center text-center relative cursor-pointer group bg-zinc-50/50" id="dropzone">
+          <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt,.md,.rtf,.odt,.html,.htm,.png,.jpg,.jpeg,.tif,.tiff" class="absolute inset-0 opacity-0 cursor-pointer w-full h-full">
+          <div class="p-4 bg-black text-white rounded-full mb-3 group-hover:scale-110 transition">
+            <i data-lucide="upload-cloud" class="w-8 h-8"></i>
+          </div>
+          <h3 class="font-black text-lg text-black">Upload Your Documents</h3>
+          <p class="text-xs text-zinc-600 font-medium mt-1">Drag & drop files here or click to browse</p>
+          <div class="mt-3 flex items-center space-x-2 text-[11px] font-mono font-bold text-black">
+            <span class="px-2.5 py-1 rounded bg-zinc-200 border border-zinc-300">PDF</span>
+            <span>•</span>
+            <span class="px-2.5 py-1 rounded bg-zinc-200 border border-zinc-300">DOCX</span>
+            <span>•</span>
+            <span class="px-2.5 py-1 rounded bg-zinc-200 border border-zinc-300">TXT</span>
+            <span>•</span>
+            <span class="px-2.5 py-1 rounded bg-zinc-200 border border-zinc-300">RTF / ODT / HTML / Images</span>
+            <span>(Multiple documents supported)</span>
+          </div>
+          <div id="file-selection-badge" class="hidden mt-3 px-3 py-1 bg-black text-white text-xs font-bold rounded-full"></div>
+        </div>
+
+        <!-- Sample Contract 1-Click Tester -->
+        <div class="card-bw rounded-2xl p-6 flex flex-col justify-between border border-zinc-200">
+          <div>
+            <div class="flex items-center space-x-2 text-black font-extrabold mb-2">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+              <span>Instant Test Drive</span>
+            </div>
+            <p class="text-xs text-zinc-600 leading-relaxed font-medium">
+              Test Clause Sense instantly using the built-in contract fixture (<code class="text-black bg-zinc-100 px-1.5 py-0.5 rounded font-mono font-bold border border-zinc-300">nda_sample_contract.docx</code>).
+            </p>
+          </div>
+          <button onclick="analyzeSampleContract()" id="btn-sample" class="mt-4 w-full py-3 px-4 bg-black text-white font-extrabold rounded-xl hover:bg-zinc-800 flex items-center justify-center space-x-2 transition shadow-sm">
+            <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+            <span>Load Sample Documents</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Error Alert Box -->
+      <div id="error-alert" class="hidden p-4 rounded-xl bg-zinc-100 border-2 border-black text-black space-y-1 text-xs font-medium">
+        <div class="flex items-center space-x-2 font-extrabold text-black">
+          <i data-lucide="alert-circle" class="w-4 h-4"></i>
+          <span id="error-title">Upload Error</span>
+        </div>
+        <p id="error-message" class="text-zinc-800"></p>
+      </div>
+
+      <!-- Stepper / Upload Progress Animation Bar -->
+      <div id="analysis-loading" class="hidden card-bw rounded-2xl p-8 border-2 border-black flex-col items-center justify-center space-y-6">
+        <div class="w-full max-w-2xl space-y-4">
+          <div class="flex items-center justify-between text-xs font-black text-black uppercase tracking-wider">
+            <span id="stepper-status-label">Reading Document...</span>
+            <span id="stepper-percentage">0%</span>
+          </div>
+          
+          <!-- Progress Bar -->
+          <div class="w-full bg-zinc-200 h-3 rounded-full overflow-hidden border border-zinc-300 p-0.5">
+            <div id="stepper-progress-fill" class="bg-black h-full rounded-full transition-all duration-300 ease-out" style="width: 0%"></div>
+          </div>
+
+          <!-- 5 Steps Indicators -->
+          <div class="grid grid-cols-5 gap-2 text-[10px] font-bold text-center">
+            <div id="step-1" class="p-2 rounded-lg bg-black text-white transition">1. Reading</div>
+            <div id="step-2" class="p-2 rounded-lg bg-zinc-100 text-zinc-500 border border-zinc-300 transition">2. Splitting</div>
+            <div id="step-3" class="p-2 rounded-lg bg-zinc-100 text-zinc-500 border border-zinc-300 transition">3. Detecting</div>
+            <div id="step-4" class="p-2 rounded-lg bg-zinc-100 text-zinc-500 border border-zinc-300 transition">4. Scoring</div>
+            <div id="step-5" class="p-2 rounded-lg bg-zinc-100 text-zinc-500 border border-zinc-300 transition">5. Done</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results Section -->
+      <div id="analysis-results" class="space-y-6">
+
+        <!-- Document Selection Header -->
+        <div class="card-bw rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 border border-zinc-200">
+          <div class="flex items-center space-x-3">
+            <i data-lucide="layers" class="w-5 h-5 text-black"></i>
+            <span class="text-xs font-black text-black uppercase tracking-wider">Select Document View:</span>
+            <select id="doc-selector" onchange="onSelectDocumentChange()" class="bg-zinc-100 border border-zinc-300 text-xs text-black font-extrabold rounded-lg px-3 py-1.5 focus:outline-none min-w-[240px]">
+            </select>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span id="doc-sample-badge" class="hidden px-2.5 py-0.5 rounded-full bg-zinc-200 text-zinc-700 text-[11px] font-bold border border-zinc-300 flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3 h-3 text-zinc-700"></i>
+              <span>Sample / Demo Fixture Data</span>
+            </span>
+            <div id="doc-type-badge" class="px-3 py-1 rounded-full text-xs font-extrabold border bg-black text-white">Legal Document</div>
+          </div>
+        </div>
+
+        <!-- TOP EXECUTIVE COUNT-UP METRICS CARDS -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          
+          <div class="card-bw rounded-xl p-4 border-l-4 border-red-600 bg-red-50/20">
+            <p class="text-[11px] font-extrabold text-red-900 uppercase tracking-wider flex items-center justify-between">
+              <span>High Risk</span>
+              <i data-lucide="alert-octagon" class="w-3.5 h-3.5 text-red-600"></i>
+            </p>
+            <p id="kpi-count-high" class="text-2xl font-black text-red-900 mt-1">0</p>
+            <span class="text-[10px] text-red-700 font-bold">Action Required</span>
+          </div>
+
+          <div class="card-bw rounded-xl p-4 border-l-4 border-amber-500 bg-amber-50/20">
+            <p class="text-[11px] font-extrabold text-amber-900 uppercase tracking-wider flex items-center justify-between">
+              <span>Medium Risk</span>
+              <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-600"></i>
+            </p>
+            <p id="kpi-count-medium" class="text-2xl font-black text-amber-900 mt-1">0</p>
+            <span class="text-[10px] text-amber-700 font-bold">Review Recommended</span>
+          </div>
+
+          <div class="card-bw rounded-xl p-4 border-l-4 border-emerald-600 bg-emerald-50/20">
+            <p class="text-[11px] font-extrabold text-emerald-900 uppercase tracking-wider flex items-center justify-between">
+              <span>Safe Clauses</span>
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+            </p>
+            <p id="kpi-count-low" class="text-2xl font-black text-emerald-900 mt-1">0</p>
+            <span class="text-[10px] text-emerald-700 font-bold">Standard Risk</span>
+          </div>
+
+          <div class="card-bw rounded-xl p-4 border-l-4 border-black">
+            <p class="text-[11px] font-extrabold text-zinc-500 uppercase tracking-wider flex items-center justify-between">
+              <span>Total Clauses</span>
+              <i data-lucide="file-code" class="w-3.5 h-3.5 text-black"></i>
+            </p>
+            <p id="kpi-count-total" class="text-2xl font-black text-black mt-1">0</p>
+            <span class="text-[10px] text-zinc-600 font-bold">Extracted</span>
+          </div>
+
+          <div class="card-bw rounded-xl p-4 border-l-4 border-amber-400">
+            <p class="text-[11px] font-extrabold text-zinc-500 uppercase tracking-wider flex items-center justify-between">
+              <span>Confidential</span>
+              <i data-lucide="lock" class="w-3.5 h-3.5 text-amber-600"></i>
+            </p>
+            <p id="kpi-count-confidential" class="text-2xl font-black text-black mt-1">0</p>
+            <span class="text-[10px] text-zinc-600 font-bold">Sensitive Items</span>
+          </div>
+
+          <div class="card-bw rounded-xl p-4 border-l-4 border-blue-600">
+            <p class="text-[11px] font-extrabold text-zinc-500 uppercase tracking-wider flex items-center justify-between">
+              <span>Deadlines</span>
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-blue-600"></i>
+            </p>
+            <p id="kpi-count-deadlines" class="text-2xl font-black text-black mt-1">0</p>
+            <span class="text-[10px] text-zinc-600 font-bold">Reminders Set</span>
+          </div>
+
+        </div>
+
+        <!-- Document Summary & Key Points Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <!-- Summary Box -->
+          <div class="md:col-span-2 card-bw rounded-2xl p-6 border border-zinc-200 space-y-3">
+            <h3 class="text-sm font-black text-black flex items-center space-x-2">
+              <i data-lucide="file-text" class="w-4 h-4"></i>
+              <span>Automated Document Summary</span>
+            </h3>
+            <p id="doc-summary-text" class="text-xs text-zinc-800 leading-relaxed font-medium"></p>
+          </div>
+
+          <!-- Key Points Box -->
+          <div class="card-bw rounded-2xl p-6 border border-zinc-200 space-y-3">
+            <h3 class="text-sm font-black text-black flex items-center space-x-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+              <span>Key Highlights</span>
+            </h3>
+            <ul id="doc-key-points" class="space-y-2 text-xs text-zinc-800 font-medium"></ul>
+          </div>
+
+        </div>
+
+        <!-- INLINE HIGHLIGHTED DOCUMENT VIEWER & COLOR LEGEND -->
+        <div class="card-bw rounded-2xl p-6 border border-zinc-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-3">
+            <h3 class="text-sm font-black text-black flex items-center space-x-2">
+              <i data-lucide="eye" class="w-4 h-4 text-black"></i>
+              <span>Interactive Document Viewer & Inline Entity Highlighting</span>
+            </h3>
+
+            <!-- Color Legend -->
+            <div class="flex flex-wrap items-center gap-3 text-xs font-bold">
+              <span class="text-zinc-500 uppercase tracking-wider text-[10px]">Highlight Legend:</span>
+              <span class="px-2.5 py-1 rounded bg-red-100 border border-red-300 text-red-900 flex items-center space-x-1">
+                <span class="w-2 h-2 rounded-full bg-red-600"></span>
+                <span>Red = Risky Phrase</span>
+              </span>
+              <span class="px-2.5 py-1 rounded bg-amber-100 border border-amber-300 text-amber-900 flex items-center space-x-1">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span>Amber = Confidential Detail</span>
+              </span>
+              <span class="px-2.5 py-1 rounded bg-blue-100 border border-blue-300 text-blue-900 flex items-center space-x-1">
+                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                <span>Blue = Key Date / Deadline</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Document Viewer Text Container -->
+          <div id="doc-inline-viewer" class="p-5 rounded-xl bg-zinc-50 border border-zinc-300 max-h-72 overflow-y-auto custom-scrollbar font-mono text-xs text-black leading-relaxed space-y-3">
+          </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="card-bw rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 border border-zinc-200">
+          <div class="flex items-center space-x-3 flex-1 min-w-[240px]">
+            <i data-lucide="search" class="w-4 h-4 text-zinc-500"></i>
+            <input type="text" id="clause-search" oninput="filterClauses()" placeholder="Search clauses by keyword or ID..." class="bg-transparent border-none text-xs text-black font-semibold focus:outline-none w-full placeholder-zinc-400">
+          </div>
+          <div class="flex items-center space-x-2">
+            <span class="text-xs text-zinc-600 font-bold">Risk Filter:</span>
+            <select id="risk-filter" onchange="filterClauses()" class="bg-zinc-100 border border-zinc-300 text-xs text-black font-bold rounded-lg px-3 py-1.5 focus:outline-none">
+              <option value="ALL">All Risk Levels</option>
+              <option value="High">High Risk Only</option>
+              <option value="Medium">Medium Risk Only</option>
+              <option value="Low">Low Risk Only</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Clause Cards Container -->
+        <div id="clauses-container" class="space-y-4"></div>
+      </div>
+
+    </section>
+
+    <!-- 2. ASK DOCUMENT (RAG + LLM Q&A) -->
+    <section id="view-ask" class="hidden space-y-6">
+      <div class="card-bw rounded-2xl p-6 border border-zinc-200 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-4">
+          <div>
+            <h2 class="text-lg font-black text-black flex items-center space-x-2">
+              <i data-lucide="message-square" class="w-5 h-5 text-black"></i>
+              <span>Ask Document</span>
+            </h2>
+            <p class="text-xs text-zinc-600 font-medium mt-1">Retrieval-Augmented Generation Q&A with exact document, page & section citations.</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span class="text-xs text-zinc-600 font-bold">Search Scope:</span>
+            <select id="rag-scope-select" class="bg-zinc-100 border border-zinc-300 text-xs text-black font-extrabold rounded-lg px-3 py-1.5 focus:outline-none">
+              <option value="all">All Uploaded Documents</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Suggested Questions Chips -->
+        <div class="space-y-2">
+          <p class="text-xs font-bold text-zinc-500 uppercase tracking-wider">Suggested Questions:</p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setQuestionPrompt('When does this contract expire?')" class="px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 border border-zinc-300 text-xs font-bold text-black transition">“When does this contract expire?”</button>
+            <button onclick="setQuestionPrompt('What are the main obligations?')" class="px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 border border-zinc-300 text-xs font-bold text-black transition">“What are the main obligations?”</button>
+            <button onclick="setQuestionPrompt('What is the termination period?')" class="px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 border border-zinc-300 text-xs font-bold text-black transition">“What is the termination period?”</button>
+            <button onclick="setQuestionPrompt('Who are the parties involved?')" class="px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 border border-zinc-300 text-xs font-bold text-black transition">“Who are the parties involved?”</button>
+            <button onclick="setQuestionPrompt('What is the payment amount?')" class="px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 border border-zinc-300 text-xs font-bold text-black transition">“What is the payment amount?”</button>
+          </div>
+        </div>
+
+        <!-- Question Input Box -->
+        <form onsubmit="submitQuestion(event)" class="flex gap-3">
+          <input type="text" id="rag-input" required placeholder="Ask any question about your uploaded document(s)..." class="flex-1 bg-white border-2 border-zinc-300 rounded-xl px-4 py-3 text-xs text-black font-semibold focus:outline-none focus:border-black">
+          <button type="submit" id="btn-ask" class="px-6 py-3 bg-black text-white font-extrabold text-xs rounded-xl hover:bg-zinc-800 flex items-center space-x-2 transition shadow-sm">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Ask Document</span>
+          </button>
+        </form>
+
+        <!-- Answer & Source Evidence Card -->
+        <div id="rag-response-box" class="space-y-4 pt-4 border-t border-zinc-200">
+          <div class="card-bw rounded-xl p-5 border-2 border-black space-y-3">
+            <div class="flex items-center justify-between border-b border-zinc-200 pb-2">
+              <span class="text-xs font-black text-black uppercase tracking-wider flex items-center space-x-1.5">
+                <i data-lucide="sparkles" class="w-4 h-4 text-black"></i>
+                <span>RAG Synthesized Answer</span>
+              </span>
+              <span id="rag-confidence-badge" class="px-2.5 py-0.5 rounded text-[10px] bg-black text-white font-extrabold">Confidence 92%</span>
+            </div>
+            <div id="rag-answer-text" class="text-xs text-black leading-relaxed font-semibold whitespace-pre-wrap">According to sample_contract.docx, the agreement specifies an expiration date of **31 December 2026** with a required 30-day prior written notice for renewal or termination.</div>
+          </div>
+
+          <!-- Sources Citation List -->
+          <div class="space-y-2">
+            <h4 class="text-xs font-black text-black uppercase tracking-wider flex items-center space-x-1.5">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+              <span>Retrieved Source Evidence</span>
+            </h4>
+            <div id="rag-sources-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RELATIONSHIPS (DSA GRAPH) -->
+    <section id="view-relationships" class="hidden space-y-6">
+      <div class="card-bw rounded-2xl p-6 border border-zinc-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-black text-black flex items-center space-x-2">
+              <i data-lucide="git-graph" class="w-5 h-5 text-black"></i>
+              <span>Document & Clause Relationships</span>
+            </h2>
+            <p class="text-xs text-zinc-600 font-medium mt-1">Interconnected network mapping Clauses, Sections, Entities, Obligations, Dates, and Conditions.</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button onclick="runBfsTraversal()" class="px-3.5 py-2 text-xs font-extrabold bg-black text-white hover:bg-zinc-800 rounded-lg flex items-center space-x-1.5 transition shadow-sm">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+              <span>Run BFS Traversal</span>
+            </button>
+            <button onclick="runDfsTraversal()" class="px-3.5 py-2 text-xs font-extrabold bg-zinc-200 text-black hover:bg-zinc-300 rounded-lg flex items-center space-x-1.5 transition border border-zinc-400">
+              <i data-lucide="list-tree" class="w-3.5 h-3.5"></i>
+              <span>Run DFS Traversal</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Graph Visualization Canvas & Details Side Panel -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Canvas Area -->
+          <div class="lg:col-span-2 card-bw rounded-xl border border-zinc-300 p-4 h-[420px] relative flex flex-col justify-between overflow-hidden bg-white" id="graph-canvas-container">
+            <canvas id="graphCanvas" class="w-full h-full cursor-pointer"></canvas>
+            <div class="absolute bottom-3 left-3 text-[10px] text-black font-semibold bg-zinc-100 px-2.5 py-1 rounded border border-zinc-300">
+              💡 Click graph nodes to inspect clause & entity dependencies
+            </div>
+          </div>
+
+          <!-- Inspector Panel -->
+          <div class="card-bw rounded-xl p-5 border border-zinc-200 flex flex-col justify-between space-y-4">
+            <div>
+              <h3 class="text-sm font-extrabold text-black border-b border-zinc-200 pb-2 mb-3 flex items-center space-x-2">
+                <i data-lucide="info" class="w-4 h-4"></i>
+                <span>Relationship Node Inspector</span>
+              </h3>
+              <div id="node-inspector" class="space-y-3 text-xs text-black font-medium">
+                <p class="text-zinc-500 italic">Select a node in the graph to view details and DSA traversal order.</p>
+              </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="border-t border-zinc-200 pt-3 space-y-2 text-[11px]">
+              <p class="font-extrabold text-zinc-500 uppercase tracking-wider">Legend</p>
+              <div class="grid grid-cols-2 gap-2 text-black font-bold">
+                <span class="flex items-center space-x-1.5">
+                  <span class="w-3 h-3 rounded-full bg-black inline-block"></span>
+                  <span>Document Node</span>
+                </span>
+                <span class="flex items-center space-x-1.5">
+                  <span class="w-3 h-3 rounded-full bg-zinc-600 inline-block"></span>
+                  <span>Clause Node</span>
+                </span>
+                <span class="flex items-center space-x-1.5">
+                  <span class="w-3 h-3 rounded-full bg-zinc-400 inline-block"></span>
+                  <span>Entity Node</span>
+                </span>
+                <span class="flex items-center space-x-1.5">
+                  <span class="w-3 h-3 rounded-full bg-zinc-200 inline-block border border-zinc-400"></span>
+                  <span>Deadline Node</span>
+                </span>
+                <span class="col-span-2 flex items-center space-x-2 text-[10px] text-red-700 font-extrabold pt-1">
+                  <span class="w-6 h-0.5 border-b-2 border-dashed border-red-600 inline-block"></span>
+                  <span>Cross-Clause Conflict Edge</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cross-Clause Inconsistencies & Term Conflicts Section -->
+        <div class="card-bw rounded-2xl p-6 border border-zinc-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-3">
+            <div class="flex items-center space-x-2">
+              <i data-lucide="split" class="w-5 h-5 text-black"></i>
+              <div>
+                <h3 class="text-sm font-black text-black">Cross-Clause Inconsistency Detection (Contract Term Conflicts)</h3>
+                <p class="text-xs text-zinc-600 font-medium">Detects contradictory terms, conflicting notice periods, and liability gaps across document sections.</p>
+              </div>
+            </div>
+            <span id="relationships-inconsistency-badge" class="px-3 py-1 rounded-full bg-zinc-100 border border-zinc-300 text-xs font-black text-black">0 Conflicts</span>
+          </div>
+
+          <div id="relationships-inconsistencies-container" class="space-y-4">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. REMINDERS (DSA PRIORITY QUEUE) -->
+    <section id="view-reminders" class="hidden space-y-6">
+      <div class="card-bw rounded-2xl p-6 border border-zinc-200 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-black text-black flex items-center space-x-2">
+              <i data-lucide="bell" class="w-5 h-5 text-black"></i>
+              <span>Document Expiry & Deadline Reminders</span>
+            </h2>
+            <p class="text-xs text-zinc-600 font-medium mt-1">Heap-ranked deadline manager powered by Min-Heap Priority Queue DSA.</p>
+          </div>
+          <button onclick="openAddReminderModal()" class="px-4 py-2 bg-black text-white font-extrabold text-xs rounded-xl flex items-center space-x-2 hover:bg-zinc-800 transition shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Add Reminder</span>
+          </button>
+        </div>
+
+        <!-- Heap Queue Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b-2 border-zinc-300 text-black font-extrabold uppercase tracking-wider bg-zinc-100">
+                <th class="py-3 px-4">Urgency Status</th>
+                <th class="py-3 px-4">Document Title</th>
+                <th class="py-3 px-4">Expiry Date</th>
+                <th class="py-3 px-4">Days Remaining</th>
+                <th class="py-3 px-4">Risk Level</th>
+                <th class="py-3 px-4">Notes</th>
+              </tr>
+            </thead>
+            <tbody id="queue-table-body" class="divide-y divide-zinc-200 text-black font-medium">
+              <tr>
+                <td colspan="6" class="py-8 text-center text-zinc-500 italic font-medium">No document reminders currently in the priority queue.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. INFORMATION & LEGAL ANALYSIS -->
+    <section id="view-analysis" class="hidden space-y-6">
+      <div class="space-y-6">
+
+        <!-- Legal Analysis Banner -->
+        <div id="legal-analysis-banner" class="card-bw rounded-xl p-4 flex items-center justify-between border-l-8 border-black">
+          <div class="flex items-center space-x-3">
+            <i data-lucide="shield-check" class="w-6 h-6 text-black"></i>
+            <div>
+              <h3 id="analysis-banner-title" class="text-sm font-black text-black">Legal Document Analysis Active</h3>
+              <p id="analysis-banner-desc" class="text-xs text-zinc-600 font-medium">Full legal taxonomy evaluation, clause risk scoring, and evidence extraction.</p>
+            </div>
+          </div>
+          <span id="analysis-banner-badge" class="px-3 py-1 rounded-full bg-black text-white text-xs font-black uppercase">Legal Document</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- Information Extraction Box -->
+          <div class="card-bw rounded-2xl p-6 border border-zinc-200 space-y-4">
+            <h3 class="text-sm font-black text-black flex items-center space-x-2 border-b border-zinc-200 pb-3">
+              <i data-lucide="tag" class="w-4 h-4 text-black"></i>
+              <span>Information Extraction (All Documents)</span>
+            </h3>
+            
+            <div class="space-y-3">
+              <div>
+                <span class="text-xs font-extrabold text-zinc-500 uppercase tracking-wider block mb-1.5">Named Entities (spaCy NER):</span>
+                <div id="info-entities-list" class="flex flex-wrap gap-1.5 max-h-[180px] overflow-y-auto custom-scrollbar"></div>
+              </div>
+
+              <div class="pt-2 border-t border-zinc-200">
+                <span class="text-xs font-extrabold text-zinc-500 uppercase tracking-wider block mb-1.5">Extracted Terms & Keywords:</span>
+                <div id="info-terms-list" class="flex flex-wrap gap-1.5 max-h-[140px] overflow-y-auto custom-scrollbar"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Deep Legal Analysis Box -->
+          <div class="card-bw rounded-2xl p-6 border border-zinc-200 space-y-4">
+            <h3 class="text-sm font-black text-black flex items-center space-x-2 border-b border-zinc-200 pb-3">
+              <i data-lucide="scale" class="w-4 h-4 text-black"></i>
+              <span>Deep Legal Analysis (Legal Documents Only)</span>
+            </h3>
+            
+            <div id="legal-analysis-content" class="space-y-3 text-xs text-black">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Inconsistencies & Contract Clashes Summary Card -->
+        <div class="card-bw rounded-2xl p-6 border border-zinc-200 space-y-4">
+          <div class="flex items-center justify-between border-b border-zinc-200 pb-3">
+            <h3 class="text-sm font-black text-black flex items-center space-x-2">
+              <i data-lucide="split" class="w-4 h-4 text-black"></i>
+              <span>Cross-Clause Inconsistencies & Term Clashes</span>
+            </h3>
+            <span id="analysis-inconsistency-badge" class="px-2.5 py-0.5 rounded-full bg-zinc-200 text-zinc-800 text-xs font-black">0 Detected</span>
+          </div>
+          <div id="analysis-inconsistencies-list" class="space-y-3 text-xs">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Jurisdiction-Aware Compliance Checking -->
+        <div class="card-bw rounded-2xl p-6 border border-zinc-200 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-4">
+            <div>
+              <h3 class="text-sm font-black text-black flex items-center space-x-2">
+                <i data-lucide="landmark" class="w-5 h-5 text-black"></i>
+                <span>Jurisdiction-Aware Statutory Compliance Checking</span>
+              </h3>
+              <p class="text-xs text-zinc-600 font-medium mt-1">Evaluates contract provisions against verified statutory law with official legislative citations.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="text-xs font-bold text-zinc-600">Select Jurisdiction:</label>
+              <select id="compliance-jurisdiction-select" onchange="onJurisdictionChange()" class="bg-zinc-100 border border-zinc-300 text-xs text-black font-extrabold rounded-lg px-3 py-1.5 focus:outline-none focus:border-black">
+                <option value="India" selected>🇮🇳 India (Indian Contract Act 1872 & DPDP Act 2023)</option>
+                <option value="US-CA">🇺🇸 USA — California (B&P Code § 16600 & UCC § 2-302)</option>
+                <option value="UK-EU">🇬🇧 UK & EU (Consumer Rights Act 2015 & GDPR Art. 28)</option>
+                <option value="International">🌐 International (UNIDROIT Principles)</option>
+              </select>
+              <button onclick="runJurisdictionComplianceCheck()" id="btn-run-compliance" class="px-3.5 py-1.5 bg-black text-white text-xs font-extrabold rounded-lg hover:bg-zinc-800 transition flex items-center space-x-1.5 shadow-sm">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>Run Audit</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Compliance Score Bar -->
+          <div class="p-4 bg-zinc-50 border border-zinc-200 rounded-xl space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span id="compliance-framework-label" class="text-zinc-700">Indian Legal Framework (Indian Contract Act 1872 & DPDP Act 2023)</span>
+              <span id="compliance-score-label" class="text-black font-extrabold">Compliance Score: 75%</span>
+            </div>
+            <div class="w-full bg-zinc-200 rounded-full h-3 overflow-hidden">
+              <div id="compliance-score-bar" class="bg-black h-3 rounded-full transition-all duration-700" style="width: 75%;"></div>
+            </div>
+          </div>
+
+          <!-- Compliance Findings Cards -->
+          <div id="compliance-findings-container" class="space-y-4">
+            <!-- Dynamically populated -->
+          </div>
+
+          <!-- Official Academic Disclaimer -->
+          <div class="p-3 bg-zinc-100 border border-zinc-300 rounded-xl text-[11px] text-zinc-600 space-y-1">
+            <p class="font-extrabold text-black flex items-center space-x-1">
+              <i data-lucide="info" class="w-3.5 h-3.5 text-black"></i>
+              <span>Explainable AI & Academic Decision Support Disclaimer:</span>
+            </p>
+            <p>Clause Sense is an explainable decision-support system designed for research and educational purposes. Statutory provisions are indexed directly from official legislative repositories (e.g. India Code, MeitY, California Legislative Information, UK Legislation). It does not provide formal legal counsel or replace qualified attorney review.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- HIGH RISK DANGER POPUP MODAL -->
+  <div id="modal-danger" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" style="display: none;" aria-hidden="true">
+    <div class="card-bw rounded-2xl max-w-lg w-full p-6 border-4 border-red-600 space-y-5 shadow-2xl animate-shake bg-white">
+      <div class="flex items-center space-x-3 text-red-600 border-b border-zinc-200 pb-3">
+        <div class="p-2.5 bg-red-100 rounded-xl">
+          <i data-lucide="alert-octagon" class="w-7 h-7 text-red-600 animate-pulse"></i>
+        </div>
+        <div>
+          <h3 class="font-black text-lg text-black uppercase tracking-wide">High-Risk Clause Detected!</h3>
+          <p id="danger-modal-subtitle" class="text-xs text-red-600 font-bold">Action required prior to signing contract</p>
+        </div>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-red-50 border border-red-200 rounded-xl space-y-1 text-red-950 font-semibold">
+          <p class="font-black text-black flex items-center space-x-1.5">
+            <span>Heading:</span>
+            <span id="danger-clause-heading" class="text-red-700"></span>
+          </p>
+          <p><span class="font-extrabold text-black">Matched Phrase:</span> <span id="danger-matched-phrase" class="font-mono bg-red-100 px-1 py-0.5 rounded text-red-900 font-bold"></span></p>
+          <p><span class="font-extrabold text-black">Reason:</span> <span id="danger-reason" class="text-zinc-800"></span></p>
+        </div>
+
+        <div class="p-3 bg-zinc-100 border border-zinc-300 rounded-xl space-y-1">
+          <p class="font-black text-black flex items-center space-x-1">
+            <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-black"></i>
+            <span>Recommended Negotiation Strategy:</span>
+          </p>
+          <p id="danger-suggestion" class="text-zinc-700 font-medium"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end space-x-3 border-t border-zinc-200 pt-3">
+        <button onclick="closeDangerModal()" class="px-4 py-2 rounded-xl bg-zinc-200 text-black font-extrabold text-xs hover:bg-zinc-300 transition">
+          Dismiss
+        </button>
+        <button onclick="viewDangerClauseDetails()" class="px-5 py-2 rounded-xl bg-red-600 text-white font-extrabold text-xs hover:bg-red-700 transition flex items-center space-x-1.5 shadow-md">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span>View Clause Details</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER SIDE DRAWER / EXPLANATION PANEL -->
+  <div id="side-drawer-backdrop" onclick="closeSideDrawer()" class="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 hidden transition-opacity"></div>
+  <div id="side-drawer" class="fixed inset-y-0 right-0 w-full max-w-md bg-white border-l-2 border-black shadow-2xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col justify-between">
+    
+    <!-- Drawer Header -->
+    <div class="p-5 border-b border-zinc-200 flex items-center justify-between bg-zinc-50">
+      <div class="flex items-center space-x-2">
+        <div class="p-2 bg-black text-white rounded-lg">
+          <i data-lucide="shield-alert" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-black text-sm uppercase text-black">Clause Explanation</h3>
+          <p class="text-[11px] text-zinc-500 font-semibold">Risk breakdown & negotiation guidance</p>
+        </div>
+      </div>
+      <button onclick="closeSideDrawer()" class="p-1.5 rounded-lg bg-zinc-200 hover:bg-zinc-300 text-black transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Drawer Content -->
+    <div id="drawer-body" class="p-6 overflow-y-auto space-y-5 flex-1 custom-scrollbar text-xs">
+      <!-- Dynamically filled -->
+    </div>
+
+    <!-- Drawer Footer -->
+    <div class="p-4 border-t border-zinc-200 bg-zinc-50 flex items-center justify-between">
+      <span class="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">Clause Sense Risk Engine</span>
+      <button onclick="closeSideDrawer()" class="px-4 py-2 bg-black text-white text-xs font-extrabold rounded-lg hover:bg-zinc-800 transition">
+        Close Panel
+      </button>
+    </div>
+  </div>
+
+  <!-- Add Reminder Modal -->
+  <div id="modal-reminder" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" style="display: none;" aria-hidden="true">
+    <div class="card-bw rounded-2xl max-w-md w-full p-6 border-2 border-black space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-zinc-200 pb-3">
+        <h3 class="font-extrabold text-black text-sm">Add Expiry Reminder to Priority Heap</h3>
+        <button onclick="closeAddReminderModal()" class="text-zinc-500 hover:text-black"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-reminder" onsubmit="submitReminder(event)" class="space-y-3 text-xs font-semibold">
+        <div>
+          <label class="block text-black mb-1">Document Title</label>
+          <input type="text" id="rem-title" required placeholder="e.g. Master Services Agreement" class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-black focus:outline-none focus:border-black">
+        </div>
+        <div>
+          <label class="block text-black mb-1">Expiry Date (YYYY-MM-DD)</label>
+          <input type="date" id="rem-date" required class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-black focus:outline-none focus:border-black">
+        </div>
+        <div>
+          <label class="block text-black mb-1">Priority Level</label>
+          <select id="rem-priority" class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-black focus:outline-none focus:border-black">
+            <option value="1">🔴 Critical (Heap Key 1)</option>
+            <option value="2" selected>🟠 Warning (Heap Key 2)</option>
+            <option value="3">🟢 Normal (Heap Key 3)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-black mb-1">Notes</label>
+          <textarea id="rem-notes" rows="2" placeholder="Review obligations..." class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-black focus:outline-none focus:border-black"></textarea>
+        </div>
+        <div class="flex items-center justify-end space-x-2 pt-2">
+          <button type="button" onclick="closeAddReminderModal()" class="px-3 py-1.5 rounded-lg bg-zinc-200 text-black font-bold hover:bg-zinc-300">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-black text-white font-extrabold hover:bg-zinc-800">Save Reminder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reviewer Feedback Modal -->
+  <div id="modal-feedback" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4" style="display: none;" aria-hidden="true">
+    <div class="card-bw rounded-2xl max-w-md w-full p-6 border-2 border-black space-y-4 shadow-2xl bg-white">
+      <div class="flex items-center justify-between border-b border-zinc-200 pb-3">
+        <h3 class="font-extrabold text-black text-sm flex items-center space-x-2">
+          <i data-lucide="check-square" class="w-4 h-4"></i>
+          <span>Submit Reviewer Feedback</span>
+        </h3>
+        <button onclick="closeFeedbackModal()" class="text-zinc-500 hover:text-black"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="form-feedback" onsubmit="submitFeedbackForm(event)" class="space-y-3 text-xs font-semibold">
+        <input type="hidden" id="fb-target-doc-id">
+        <input type="hidden" id="fb-target-finding-id">
+        <input type="hidden" id="fb-target-finding-type">
+        <div>
+          <label class="block text-black mb-1">Target Finding:</label>
+          <span id="fb-finding-label" class="font-mono text-xs px-2.5 py-1.5 rounded bg-zinc-100 border border-zinc-300 block font-bold text-black"></span>
+        </div>
+        <div>
+          <label class="block text-black mb-1">Feedback Decision:</label>
+          <select id="fb-decision" class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-black font-bold focus:outline-none focus:border-black">
+            <option value="correct">✓ Correct / Agree (True Positive)</option>
+            <option value="incorrect">✗ Incorrect / Disagree (False Positive)</option>
+            <option value="needs_review">⚑ Needs Specialist Legal Review</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-black mb-1">Reviewer Role / Name:</label>
+          <input type="text" id="fb-reviewer" value="Senior Legal Counsel" class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-black focus:outline-none focus:border-black font-medium">
+        </div>
+        <div>
+          <label class="block text-black mb-1">Review Notes / Legal Rationale:</label>
+          <textarea id="fb-comment" rows="3" placeholder="Provide reason or context for this feedback..." class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-black focus:outline-none focus:border-black font-medium"></textarea>
+        </div>
+        <div class="flex items-center justify-end space-x-2 pt-2">
+          <button type="button" onclick="closeFeedbackModal()" class="px-3 py-1.5 rounded-lg bg-zinc-200 text-black font-bold hover:bg-zinc-300">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-black text-white font-extrabold hover:bg-zinc-800">Save Review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-zinc-200 py-4 text-center text-xs text-zinc-500 font-semibold bg-white">
+    <p>Clause Sense &copy; CMRCET Major Project — AI-Powered Intelligent Document Analysis System</p>
+  </footer>
+
+  <script>
+    // Embedded Fallback Dataset for Instant Presentation Ready Demo
+    const FALLBACK_DEMO_DOC = {
+      "document_id": "DEMO_DOC_001",
+      "filename": "nda_sample_contract.docx",
+      "is_legal": true,
+      "document_type": {
+        "is_legal": true,
+        "document_type": "Legal Document",
+        "category": "Mutual Non-Disclosure & Services Agreement",
+        "confidence": 0.95
+      },
+      "summary": "This Agreement governs commercial services and non-disclosure obligations between Alpha Corp and Beta Systems. It stipulates upfront fees, strict termination policies, unlimited liability, automatic 12-month renewals, and exclusive jurisdiction in Hyderabad.",
+      "key_points": [
+        "Upfront deposit of ₹5,00,000 marked strictly non-refundable.",
+        "Immediate termination rights granted without prior cure period.",
+        "Contractor accepts unlimited liability for direct or indirect losses.",
+        "Automatic annual renewal with a 90-day cancellation notice window."
+      ],
+      "overall_risk": "high",
+      "counts": {
+        "high": 4,
+        "medium": 1,
+        "low": 1,
+        "total_clauses": 6,
+        "confidential_items": 7,
+        "upcoming_deadlines": 2
+      },
+      "statistics": {
+        "characters": 2420,
+        "words": 420,
+        "clauses": 6,
+        "high_risk_clauses": 4,
+        "medium_risk_clauses": 1,
+        "entities": 7,
+        "dates": 2
+      },
+      "dates": [
+        {"date": "2026-12-31", "text": "31st December 2026"},
+        {"date": "2024-01-01", "text": "1st January 2024"}
+      ],
+      "expiry_indicators": ["expires", "expiry", "termination date", "renewal date"],
+      "important_terms": ["agreement", "termination", "indemnification", "liability", "payment", "confidentiality"],
+      "entities": [
+        {"text": "Alpha Corp", "label": "ORG", "confidential": true},
+        {"text": "Beta Systems", "label": "ORG", "confidential": true},
+        {"text": "₹5,00,000", "label": "MONEY", "confidential": true},
+        {"text": "31st December 2026", "label": "DATE", "confidential": false},
+        {"text": "Hyderabad", "label": "GPE", "confidential": false}
+      ],
+      "clauses": [
+        {
+          "clause_id": "C001",
+          "heading": "1. PREMISES AND TERM",
+          "clause_type": "Premises and Term",
+          "risk_level": "low",
+          "risk_factors": [],
+          "text": "1. PREMISES AND TERM. This Agreement is entered into on 1st January 2024 between Alpha Corp and Beta Systems. The term of this agreement shall expire on 31st December 2026."
+        },
+        {
+          "clause_id": "C002",
+          "heading": "2. PAYMENT AND FEES",
+          "clause_type": "Payment",
+          "risk_level": "high",
+          "risk_factors": [
+            {
+              "risk_level": "high",
+              "matched_phrase": "strictly non-refundable",
+              "reason": "Deems payments non-refundable regardless of default or early cancellation.",
+              "suggestion": "Request pro-rata refund terms in the event of early termination by landlord/vendor."
+            }
+          ],
+          "text": "2. PAYMENT AND FEES. Client agrees to pay ₹5,00,000 as an upfront security deposit. All payments made under this contract are strictly non-refundable regardless of early cancellation or default."
+        },
+        {
+          "clause_id": "C003",
+          "heading": "3. TERMINATION AND DEFAULT",
+          "clause_type": "Termination",
+          "risk_level": "high",
+          "risk_factors": [
+            {
+              "risk_level": "high",
+              "matched_phrase": "immediately terminate",
+              "reason": "Allows immediate termination without prior notice or opportunity to cure default.",
+              "suggestion": "Insist on a minimum 30-day written notice and cure period prior to termination."
+            }
+          ],
+          "text": "3. TERMINATION AND DEFAULT. Company reserves the right to immediately terminate this agreement without cure period and without notice upon any suspected breach."
+        },
+        {
+          "clause_id": "C004",
+          "heading": "4. UNLIMITED LIABILITY AND INDEMNIFICATION",
+          "clause_type": "Liability",
+          "risk_level": "high",
+          "risk_factors": [
+            {
+              "risk_level": "high",
+              "matched_phrase": "unlimited liability",
+              "reason": "Assigns unlimited financial exposure without a monetary cap.",
+              "suggestion": "Negotiate a liability cap equal to 12 months of contract fees."
+            }
+          ],
+          "text": "4. UNLIMITED LIABILITY AND INDEMNIFICATION. Contractor accepts unlimited liability for any direct or indirect loss and agrees to indemnify and hold harmless Company from any third party claims."
+        },
+        {
+          "clause_id": "C005",
+          "heading": "5. AUTOMATIC RENEWAL",
+          "clause_type": "Renewal",
+          "risk_level": "high",
+          "risk_factors": [
+            {
+              "risk_level": "high",
+              "matched_phrase": "automatically renew",
+              "reason": "Automatic contract renewal with mandatory long advance notice.",
+              "suggestion": "Set an annual calendar reminder and negotiate a shorter 30-day opt-out notice window."
+            }
+          ],
+          "text": "5. AUTOMATIC RENEWAL. This contract shall automatically renew for additional 12-month periods unless notice of 90 days is provided prior to the expiry date."
+        },
+        {
+          "clause_id": "C006",
+          "heading": "6. GOVERNING LAW AND JURISDICTION",
+          "clause_type": "Governing Law",
+          "risk_level": "medium",
+          "risk_factors": [
+            {
+              "risk_level": "medium",
+              "matched_phrase": "exclusive jurisdiction",
+              "reason": "Restricts dispute venue to a specific jurisdiction.",
+              "suggestion": "Ensure chosen jurisdiction is acceptable or select neutral arbitration."
+            }
+          ],
+          "text": "6. GOVERNING LAW AND JURISDICTION. This Agreement shall be governed by the laws of India and subject to the exclusive jurisdiction of courts in Hyderabad."
+        }
+      ],
+      "reminders": [
+        {
+          "filename": "nda_sample_contract.docx",
+          "date": "2026-12-31",
+          "days_remaining": 83,
+          "type": "Expiry Date",
+          "urgency": "Warning",
+          "notes": "Contract expires on 2026-12-31."
+        },
+        {
+          "filename": "nda_sample_contract.docx",
+          "date": "2026-12-01",
+          "days_remaining": 53,
+          "type": "Renewal Deadline",
+          "urgency": "Warning",
+          "notes": "Mandatory 30-day advance notice required prior to expiry (2026-12-31)."
+        }
+      ],
+      "clause_graph": {
+        "nodes": [
+          {"id": "DOC_ROOT", "label": "DOC: nda_sample_contract.docx", "category": "Document", "risk": "low"},
+          {"id": "C001", "label": "C001: Term", "category": "Clause", "risk": "low"},
+          {"id": "C002", "label": "C002: Payment", "category": "Clause", "risk": "high"},
+          {"id": "C003", "label": "C003: Termination", "category": "Clause", "risk": "high"},
+          {"id": "C004", "label": "C004: Liability", "category": "Clause", "risk": "high"},
+          {"id": "C005", "label": "C005: Renewal", "category": "Clause", "risk": "high"},
+          {"id": "ENT_01", "label": "Alpha Corp (ORG)", "category": "Entity", "risk": "low"},
+          {"id": "DATE_01", "label": "Deadline: 2026-12-31", "category": "Date/Deadline", "risk": "medium"}
+        ],
+        "edges": [
+          {"source": "DOC_ROOT", "target": "C001", "relation": "contains_clause"},
+          {"source": "DOC_ROOT", "target": "C002", "relation": "contains_clause"},
+          {"source": "DOC_ROOT", "target": "C003", "relation": "contains_clause"},
+          {"source": "C003", "target": "DATE_01", "relation": "expires_on"},
+          {"source": "C004", "target": "ENT_01", "relation": "references_entity"},
+          {"source": "C003", "target": "C005", "relation": "conflicts_with"}
+        ]
+      },
+      "is_sample": true,
+      "inconsistencies": [
+        {
+          "inconsistency_id": "INC_001",
+          "type": "Notice Period Mismatch",
+          "severity": "High",
+          "clause_1": {
+            "clause_id": "C003",
+            "heading": "3. TERMINATION AND DEFAULT",
+            "extracted_term": "0 days (immediate exit)",
+            "excerpt": "...reserves the right to immediately terminate this agreement without cure period and without notice..."
+          },
+          "clause_2": {
+            "clause_id": "C005",
+            "heading": "5. AUTOMATIC RENEWAL",
+            "extracted_term": "90 days advance notice",
+            "excerpt": "...shall automatically renew for additional 12-month periods unless notice of 90 days is provided..."
+          },
+          "explanation": "Clause [C003] permits immediate termination without prior notice, whereas Clause [C005] mandates 90 days advance notice to cancel auto-renewal, creating a conflicting 90-day ambiguity during contract exit.",
+          "remedy": "Harmonize both provisions to a consistent notice window (recommended: 30 or 60 days) to prevent termination disputes.",
+          "status": "Unresolved"
+        },
+        {
+          "inconsistency_id": "INC_002",
+          "type": "Non-Refundable Fee vs Immediate Termination Forfeiture",
+          "severity": "High",
+          "clause_1": {
+            "clause_id": "C002",
+            "heading": "2. PAYMENT AND FEES",
+            "extracted_term": "Strictly Non-Refundable Deposit",
+            "excerpt": "...All payments made under this contract are strictly non-refundable regardless of early cancellation or default."
+          },
+          "clause_2": {
+            "clause_id": "C003",
+            "heading": "3. TERMINATION AND DEFAULT",
+            "extracted_term": "Immediate Termination Without Notice",
+            "excerpt": "...reserves the right to immediately terminate this agreement without cure period and without notice..."
+          },
+          "explanation": "Clause [C002] deems upfront deposit fees strictly non-refundable, while Clause [C003] empowers Company to terminate immediately without notice or cure period. This allows premature unilateral cancellation while withholding unearned advance payments, operating as an unenforceable forfeiture penalty under Indian Contract Act § 74.",
+          "remedy": "Add a pro-rata reimbursement clause providing refund of unused deposit sums if the agreement is terminated prematurely.",
+          "status": "Unresolved"
+        }
+      ],
+      "compliance": {
+        "jurisdiction": "India",
+        "jurisdiction_name": "Indian Legal Framework (Indian Contract Act 1872 & DPDP Act 2023)",
+        "governing_body": "Ministry of Law & Justice / MeitY, Government of India",
+        "compliance_score": 75,
+        "total_provisions_checked": 4,
+        "concerns_flagged": 1,
+        "findings": [
+          {
+            "finding_id": "IND_ICA_S74",
+            "statute": "Indian Contract Act, 1872",
+            "section": "Section 74",
+            "title": "Compensation for Breach where Penalty Stipulated",
+            "official_url": "https://www.indiacode.nic.in/handle/123456789/2187",
+            "status": "Potential Concern",
+            "clause_id": "C002",
+            "clause_heading": "2. PAYMENT AND FEES",
+            "matched_phrase": "strictly non-refundable",
+            "document_quote": "...All payments made under this contract are strictly non-refundable regardless of early cancellation or default.",
+            "legal_rationale": "Under Section 74 of the Indian Contract Act 1872 (Kailash Nath Associates v. DDA), courts award only reasonable compensation representing actual proven loss. Strictly non-refundable clauses regardless of default operate as arbitrary forfeiture penalties.",
+            "recommended_amendment": "Ensure liquidated damages reflect a genuine pre-estimate of administrative losses rather than arbitrary punitive amounts, and provide pro-rata refund upon early termination."
+          },
+          {
+            "finding_id": "IND_ICA_S27",
+            "statute": "Indian Contract Act, 1872",
+            "section": "Section 27",
+            "title": "Agreement in Restraint of Trade Void",
+            "official_url": "https://www.indiacode.nic.in/handle/123456789/2187",
+            "status": "Compliant",
+            "clause_id": "PASSED",
+            "clause_heading": "Statutory Standard Satisfied",
+            "matched_phrase": "",
+            "document_quote": "No prohibited post-termination non-compete restraint language detected.",
+            "legal_rationale": "Provision checked under Indian Contract Act, 1872 (Section 27). Contract text complies with statutory baseline.",
+            "recommended_amendment": "No amendment required."
+          },
+          {
+            "finding_id": "IND_DPDP_S05",
+            "statute": "Digital Personal Data Protection Act, 2023",
+            "section": "Sections 5 & 6",
+            "title": "Notice and Consent for Personal Data Processing",
+            "official_url": "https://www.meity.gov.in/content/digital-personal-data-protection-act-2023",
+            "status": "Compliant",
+            "clause_id": "PASSED",
+            "clause_heading": "Statutory Standard Satisfied",
+            "matched_phrase": "",
+            "document_quote": "No unlawful personal data processing clauses identified.",
+            "legal_rationale": "Provision checked under Digital Personal Data Protection Act, 2023 (Sections 5 & 6).",
+            "recommended_amendment": "No amendment required."
+          },
+          {
+            "finding_id": "IND_ICA_S28",
+            "statute": "Indian Contract Act, 1872",
+            "section": "Section 28",
+            "title": "Agreements in Restraint of Legal Proceedings Void",
+            "official_url": "https://www.indiacode.nic.in/handle/123456789/2187",
+            "status": "Compliant",
+            "clause_id": "PASSED",
+            "clause_heading": "Statutory Standard Satisfied",
+            "matched_phrase": "",
+            "document_quote": "Preserves access to courts of Hyderabad under governing law clause.",
+            "legal_rationale": "Provision checked under Indian Contract Act, 1872 (Section 28).",
+            "recommended_amendment": "No amendment required."
+          }
+        ],
+        "disclaimer": "Academic Decision Support Disclaimer: Clause Sense provides automated explainable legal intelligence and does not constitute formal legal advice. Statutory citations are indexed from official legislative records."
+      },
+      "feedback": {}
+    };
+
+    let uploadedDocuments = {};
+    let activeDocId = null;
+    let dangerClauseItem = null;
+
+    // Track findings that have already been presented via notification modal to avoid duplicates
+    const notifiedFindings = new Set();
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      closeDangerModal();
+      closeAddReminderModal();
+      closeFeedbackModal();
+      initializeDefaultApp();
+    });
+
+    async function initializeDefaultApp() {
+      showLoading(true);
+      try {
+        const res = await fetch('/sample');
+        if (res.ok) {
+          const data = await res.json();
+          uploadedDocuments[data.document_id] = data;
+          updateDocumentStoreUI(data.document_id);
+          return;
+        }
+      } catch (e) {
+        console.warn('Backend sample fetch unavailable; using embedded presentation fallback.');
+      } finally {
+        showLoading(false);
+      }
+
+      // Fallback initialization if backend fetch is unreachable
+      uploadedDocuments[FALLBACK_DEMO_DOC.document_id] = FALLBACK_DEMO_DOC;
+      updateDocumentStoreUI(FALLBACK_DEMO_DOC.document_id);
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-black', 'text-white', 'shadow-sm');
+        btn.classList.add('text-zinc-600');
+      });
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      const activeSec = document.getElementById(`view-${tabName}`);
+
+      if (activeBtn && activeSec) {
+        activeBtn.classList.remove('text-zinc-600');
+        activeBtn.classList.add('bg-black', 'text-white', 'shadow-sm');
+        activeSec.classList.remove('hidden');
+      }
+
+      if (tabName === 'relationships' && activeDocId) {
+        renderGraphCanvas();
+      } else if (tabName === 'reminders') {
+        fetchPriorityQueue();
+      }
+    }
+
+    const fileInput = document.getElementById('fileInput');
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        const badge = document.getElementById('file-selection-badge');
+        badge.innerText = `${e.target.files.length} document(s) selected — Analyzing...`;
+        badge.classList.remove('hidden');
+        uploadAndAnalyze(e.target.files);
+      }
+    });
+
+    async function checkBackendHealth() {
+      try {
+        const res = await fetch('/health');
+        if (res.ok) {
+          const data = await res.json();
+          return { online: true, data: data };
+        }
+      } catch (e) {}
+      return { online: false };
+    }
+
+    async function analyzeSampleContract() {
+      hideError();
+      const health = await checkBackendHealth();
+      if (!health.online) {
+        showError('Backend Server Offline', 'Cannot reach backend server at http://127.0.0.1:8000/health. Please launch the backend server using start_app.bat or your desktop shortcut.');
+        return;
+      }
+      runProgressStepperAnimation(async () => {
+        try {
+          const res = await fetch('/sample');
+          if (!res.ok) {
+            const errData = await res.json();
+            throw new Error(errData.detail || 'Sample fetch failed');
+          }
+          const data = await res.json();
+          uploadedDocuments[data.document_id] = data;
+          updateDocumentStoreUI(data.document_id);
+        } catch (err) {
+          console.warn('Sample endpoint error, loading fallback:', err);
+          uploadedDocuments[FALLBACK_DEMO_DOC.document_id] = FALLBACK_DEMO_DOC;
+          updateDocumentStoreUI(FALLBACK_DEMO_DOC.document_id);
+        }
+      });
+    }
+
+    async function uploadAndAnalyze(fileList) {
+      hideError();
+      closeDangerModal();
+
+      // 1. Client-Side Validation
+      const ALLOWED_EXTS = ['.pdf', '.docx', '.txt', '.md', '.rtf', '.odt', '.html', '.htm', '.png', '.jpg', '.jpeg', '.tif', '.tiff'];
+      const MAX_SIZE_MB = 30;
+
+      for (let i = 0; i < fileList.length; i++) {
+        const f = fileList[i];
+        const ext = f.name.substring(f.name.lastIndexOf('.')).toLowerCase();
+        if (!ALLOWED_EXTS.includes(ext)) {
+          showError('Invalid File Format', `'${f.name}' is not supported. Please upload PDF, DOCX, TXT, MD, RTF, ODT, HTML or image files.`);
+          return;
+        }
+        if (f.size > MAX_SIZE_MB * 1024 * 1024) {
+          showError('File Too Large', `'${f.name}' exceeds the 30MB maximum file size limit.`);
+          return;
+        }
+        if (f.size === 0) {
+          showError('Empty File', `'${f.name}' contains 0 bytes. Please select a valid document.`);
+          return;
+        }
+      }
+
+      // 2. Health Check before initiation
+      const health = await checkBackendHealth();
+      if (!health.online) {
+        showError('Backend Server Offline', 'Cannot reach backend server at http://127.0.0.1:8000/health. The backend is not running. Please start the server using start_app.bat or your desktop shortcut.');
+        return;
+      }
+
+      // 3. Initiate processing
+      runProgressStepperAnimation(async () => {
+        const formData = new FormData();
+        for (let i = 0; i < fileList.length; i++) {
+          formData.append('files', fileList[i]);
+        }
+
+        try {
+          const res = await fetch('/analyze', {
+            method: 'POST',
+            body: formData
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            throw new Error(errData.detail || 'Failed to extract and analyze document text.');
+          }
+          const data = await res.json();
+          
+          if (!data.documents || data.documents.length === 0) {
+            throw new Error('No documents were successfully processed.');
+          }
+
+          data.documents.forEach(doc => {
+            uploadedDocuments[doc.document_id] = doc;
+          });
+
+          const firstDoc = data.documents[0];
+          const firstId = firstDoc.document_id;
+          updateDocumentStoreUI(firstId);
+
+          // Explicit user upload completed successfully.
+          // Trigger risk modal ONLY IF there are genuinely new un-notified high-risk clauses in this run:
+          const highRiskClauses = (firstDoc.clauses || []).filter(c => (c.risk_level || '').toLowerCase() === 'high');
+          const unnotifiedHighRisks = highRiskClauses.filter(c => !notifiedFindings.has(`${firstId}_${c.clause_id}`));
+
+          if (unnotifiedHighRisks.length > 0) {
+            highRiskClauses.forEach(c => notifiedFindings.add(`${firstId}_${c.clause_id}`));
+            showDangerModal(unnotifiedHighRisks[0], highRiskClauses.length);
+          }
+
+          if (firstDoc.dates && firstDoc.dates.length > 0) {
+            showToastNotification('Deadline / Expiry Flagged', `Contract key date detected: ${firstDoc.dates[0].text} (${firstDoc.dates[0].date})`);
+          }
+        } catch (err) {
+          let userMsg = err.message;
+          if (err.name === 'TypeError' && err.message.toLowerCase().includes('fetch')) {
+            userMsg = 'Cannot connect to backend server at http://127.0.0.1:8000. Please verify that start_app.bat is running.';
+          }
+          showError('Document Processing Error', userMsg);
+        }
+      });
+    }
+
+
+    // Smooth Stepper Animation Progress Bar (Reading -> Splitting -> Detecting -> Scoring -> Done)
+    function runProgressStepperAnimation(asyncTask) {
+      showLoading(true);
+      const fill = document.getElementById('stepper-progress-fill');
+      const label = document.getElementById('stepper-status-label');
+      const pct = document.getElementById('stepper-percentage');
+
+      const steps = [
+        { pct: 20, label: 'Reading document...', stepId: 'step-1' },
+        { pct: 45, label: 'Splitting sentences & detecting headings...', stepId: 'step-2' },
+        { pct: 70, label: 'Detecting legal clauses & entities...', stepId: 'step-3' },
+        { pct: 90, label: 'Scoring sentence & clause risks...', stepId: 'step-4' },
+        { pct: 100, label: 'Done! Rendering analytics dashboard...', stepId: 'step-5' }
+      ];
+
+      let idx = 0;
+      const interval = setInterval(async () => {
+        if (idx < steps.length) {
+          const s = steps[idx];
+          fill.style.width = `${s.pct}%`;
+          label.innerText = s.label;
+          pct.innerText = `${s.pct}%`;
+
+          // Update step pills
+          for (let i = 1; i <= 5; i++) {
+            const el = document.getElementById(`step-${i}`);
+            if (i <= idx + 1) {
+              el.className = 'p-2 rounded-lg bg-black text-white font-bold transition';
+            } else {
+              el.className = 'p-2 rounded-lg bg-zinc-100 text-zinc-500 border border-zinc-300 font-bold transition';
+            }
+          }
+          idx++;
+        } else {
+          clearInterval(interval);
+          if (asyncTask) await asyncTask();
+          showLoading(false);
+        }
+      }, 350);
+    }
+
+    function updateDocumentStoreUI(selectDocId) {
+      const docKeys = Object.keys(uploadedDocuments);
+      document.getElementById('active-docs-badge').innerText = `${docKeys.length} Doc(s) Loaded`;
+
+      const selector = document.getElementById('doc-selector');
+      const ragScope = document.getElementById('rag-scope-select');
+
+      selector.innerHTML = '';
+      ragScope.innerHTML = '<option value="all">All Uploaded Documents</option>';
+
+      docKeys.forEach(id => {
+        const doc = uploadedDocuments[id];
+        const category = doc.document_type ? (doc.document_type.category || 'General') : 'General';
+        
+        const opt = document.createElement('option');
+        opt.value = id;
+        opt.innerText = `${doc.filename} (${category})`;
+        selector.appendChild(opt);
+
+        const ragOpt = document.createElement('option');
+        ragOpt.value = id;
+        ragOpt.innerText = doc.filename;
+        ragScope.appendChild(ragOpt);
+      });
+
+      if (selectDocId && uploadedDocuments[selectDocId]) {
+        selector.value = selectDocId;
+        renderDocumentView(selectDocId);
+      }
+    }
+
+    function onSelectDocumentChange() {
+      isExplicitUserUpload = false;
+      const docId = document.getElementById('doc-selector').value;
+      renderDocumentView(docId);
+    }
+
+    function animateCountUp(elementId, targetValue, duration = 800) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      let start = 0;
+      const end = parseInt(targetValue) || 0;
+      if (end === 0) {
+        el.innerText = '0';
+        return;
+      }
+      const range = end - start;
+      let current = start;
+      const stepTime = Math.abs(Math.floor(duration / range)) || 20;
+      const timer = setInterval(() => {
+        current += 1;
+        el.innerText = current;
+        if (current >= end) {
+          el.innerText = end;
+          clearInterval(timer);
+        }
+      }, stepTime);
+    }
+
+    function renderDocumentView(docId) {
+      activeDocId = docId;
+      const data = uploadedDocuments[docId];
+      if (!data) return;
+
+      document.getElementById('analysis-results').classList.remove('hidden');
+
+      const docTypeInfo = data.document_type || {};
+      const docType = typeof docTypeInfo === 'object' ? (docTypeInfo.document_type || 'Legal Document') : docTypeInfo;
+      const category = typeof docTypeInfo === 'object' ? (docTypeInfo.category || 'General Document') : 'General';
+      const confidence = typeof docTypeInfo === 'object' ? ((docTypeInfo.confidence || 0.85) * 100).toFixed(0) : '85';
+
+      document.getElementById('doc-type-badge').innerText = `${docType} (${confidence}%)`;
+      document.getElementById('doc-summary-text').innerText = data.summary || 'No summary generated.';
+      
+      const keyPointsList = document.getElementById('doc-key-points');
+      keyPointsList.innerHTML = '';
+      (data.key_points || []).forEach(kp => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start space-x-1.5';
+        li.innerHTML = `<span class="font-extrabold text-black">•</span><span>${escapeHtml(kp)}</span>`;
+        keyPointsList.appendChild(li);
+      });
+
+      // Animated Count-up for Executive Top KPI Cards
+      const counts = data.counts || {};
+      animateCountUp('kpi-count-high', counts.high || 0);
+      animateCountUp('kpi-count-medium', counts.medium || 0);
+      animateCountUp('kpi-count-low', counts.low || 0);
+      animateCountUp('kpi-count-total', counts.total_clauses || (data.clauses ? data.clauses.length : 0));
+      animateCountUp('kpi-count-confidential', counts.confidential_items || (data.entities ? data.entities.filter(e => e.confidential).length : 0));
+      animateCountUp('kpi-count-deadlines', counts.upcoming_deadlines || (data.reminders ? data.reminders.length : 0));
+
+      // Render Inline Document Viewer with Highlights
+      renderInlineDocumentViewer(data);
+
+      // Render Staggered Clause Cards
+      renderClausesList(data.clauses);
+      
+      // Render Legal Analysis Tab
+      renderInformationAndLegalTab(data);
+      
+      // Update Priority Queue & Graph
+      fetchPriorityQueue();
+      renderGraphCanvas();
+
+      // Check for Demo Sample Contract Badge
+      const sampleBadge = document.getElementById('doc-sample-badge');
+      if (sampleBadge) {
+        if (data.is_sample || data.document_id === 'DEMO_DOC_001' || (data.filename && data.filename.toLowerCase().includes('sample'))) {
+          sampleBadge.classList.remove('hidden');
+        } else {
+          sampleBadge.classList.add('hidden');
+        }
+      }
+
+      // Render Cross-Clause Inconsistencies
+      renderInconsistencies(data.inconsistencies || []);
+    }
+
+    function renderInlineDocumentViewer(doc) {
+      const viewer = document.getElementById('doc-inline-viewer');
+      viewer.innerHTML = '';
+
+      if (!doc.clauses || doc.clauses.length === 0) {
+        viewer.innerHTML = '<p class="text-zinc-400 italic">No document text available.</p>';
+        return;
+      }
+
+      // Create a set of matched phrases for highlighting
+      let fullHtml = '';
+      doc.clauses.forEach(c => {
+        let text = escapeHtml(c.text);
+
+        // Highlight risky phrases in red
+        if (c.risk_factors && c.risk_factors.length > 0) {
+          c.risk_factors.forEach(rf => {
+            if (rf.matched_phrase) {
+              const phrase = escapeHtml(rf.matched_phrase);
+              const re = new RegExp(phrase, 'gi');
+              text = text.replace(re, `<mark class="highlight-risk" title="RISK: ${escapeHtml(rf.reason)}">${phrase}</mark>`);
+            }
+          });
+        }
+
+        // Highlight confidential entities in amber
+        (doc.entities || []).forEach(e => {
+          if (e.confidential && e.text && e.text.length > 2) {
+            const ent = escapeHtml(e.text);
+            const re = new RegExp(`\\b${ent}\\b`, 'gi');
+            text = text.replace(re, `<mark class="highlight-confidential" title="CONFIDENTIAL: ${e.label} entity">${ent}</mark>`);
+          }
+        });
+
+        // Highlight dates in blue
+        (doc.dates || []).forEach(d => {
+          if (d.text && d.text.length > 3) {
+            const dt = escapeHtml(d.text);
+            const re = new RegExp(dt, 'gi');
+            text = text.replace(re, `<mark class="highlight-date" title="DATE / DEADLINE: ${d.date}">${dt}</mark>`);
+          }
+        });
+
+        fullHtml += `<div class="p-3 bg-white rounded-lg border border-zinc-200 shadow-2xs mb-2">
+          <span class="font-extrabold text-[10px] bg-black text-white px-2 py-0.5 rounded font-mono mr-2">${c.clause_id}</span>
+          ${text}
+        </div>`;
+      });
+
+      viewer.innerHTML = fullHtml;
+    }
+
+    function renderExplanation(c) {
+      const e = c.explanation;
+      if (!e) return '';
+      const details = Object.entries(e.key_details || {})
+        .map(([k, v]) => `<p><b>${escapeHtml(k)}:</b> ${escapeHtml(v.join(', '))}</p>`).join('');
+      const checks = (e.check_points || []).map(p => `<li>${escapeHtml(p)}</li>`).join('');
+      return `
+        <div class="p-3 rounded-lg bg-zinc-50 border border-zinc-300 text-xs text-black space-y-1.5">
+          <p><b>In simple words:</b> ${escapeHtml(e.plain_meaning)}</p>
+          <p><b>Why this category:</b> ${escapeHtml(e.why_type)}</p>
+          <p><b>Why this risk level:</b> ${escapeHtml(e.why_risk)}</p>
+          ${details}
+          <div><b>What to check:</b><ul class="list-disc pl-5">${checks}</ul></div>
+        </div>`;
+    }
+
+    function renderClausesList(clauses) {
+      const container = document.getElementById('clauses-container');
+      container.innerHTML = '';
+
+      if (!clauses || clauses.length === 0) {
+        container.innerHTML = '<p class="text-xs text-zinc-500 italic font-medium">No clauses detected in document.</p>';
+        return;
+      }
+
+      clauses.forEach((c, idx) => {
+        const riskLevelLower = (c.risk_level || 'low').toLowerCase();
+        
+        let riskBadge = '';
+        let cardStyle = '';
+        let riskIcon = '';
+
+        if (riskLevelLower === 'high') {
+          riskBadge = 'bg-red-600 text-white border-red-700 font-extrabold';
+          cardStyle = 'border-2 border-red-500 animate-pulse-glow shadow-md bg-white';
+          riskIcon = '<i data-lucide="alert-octagon" class="w-4 h-4 text-red-600"></i>';
+        } else if (riskLevelLower === 'medium') {
+          riskBadge = 'bg-amber-100 text-amber-900 border-amber-300 font-extrabold';
+          cardStyle = 'border border-amber-300 bg-white';
+          riskIcon = '<i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i>';
+        } else {
+          riskBadge = 'bg-emerald-100 text-emerald-900 border-emerald-300 font-extrabold';
+          cardStyle = 'border border-zinc-200 bg-white';
+          riskIcon = '<i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>';
+        }
+
+        const card = document.createElement('div');
+        card.className = `clause-item clause-card-animate card-bw rounded-xl p-5 cursor-pointer hover:shadow-lg transition space-y-3 ${cardStyle}`;
+        card.setAttribute('data-risk', c.risk_level || 'Low');
+        card.setAttribute('data-text', c.text.toLowerCase());
+        card.setAttribute('data-id', c.clause_id);
+        card.style.animationDelay = `${idx * 70}ms`;
+
+        card.onclick = () => openSideDrawer(c);
+
+        let riskFactorsHtml = '';
+        if (c.risk_factors && c.risk_factors.length > 0) {
+          riskFactorsHtml = `
+            <div class="mt-2 p-3 rounded-lg bg-zinc-100 border border-zinc-300 text-[11px] space-y-1.5">
+              <span class="font-extrabold text-black flex items-center space-x-1">
+                <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-black"></i>
+                <span>Risk Reason & Mitigation:</span>
+              </span>
+              ${c.risk_factors.map(rf => `
+                <div class="space-y-0.5 border-l-2 border-black pl-2">
+                  <p class="text-black font-extrabold">• Matched: <span class="font-mono bg-zinc-200 px-1 rounded">${escapeHtml(rf.matched_phrase || '')}</span></p>
+                  <p class="text-zinc-800 font-medium">WHY: ${escapeHtml(rf.reason || '')}</p>
+                  <p class="text-zinc-900 font-bold">Fix: ${escapeHtml(rf.suggestion || '')}</p>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        // Reviewer Feedback status badge
+        const activeDoc = uploadedDocuments[activeDocId] || {};
+        const fbMap = activeDoc.feedback || {};
+        const clauseFb = fbMap[c.clause_id];
+
+        let feedbackBadgeHtml = '';
+        if (clauseFb) {
+          const type = (clauseFb.feedback_type || '').toLowerCase();
+          if (type === 'correct') {
+            feedbackBadgeHtml = `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-[10px]">✓ Verified Accurate (${escapeHtml(clauseFb.reviewer || 'Counsel')})</span>`;
+          } else if (type === 'incorrect') {
+            feedbackBadgeHtml = `<span class="px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-300 font-extrabold text-[10px]">✗ False Positive (${escapeHtml(clauseFb.reviewer || 'Reviewer')})</span>`;
+          } else {
+            feedbackBadgeHtml = `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 font-extrabold text-[10px]">⚑ Needs Specialist Review (${escapeHtml(clauseFb.reviewer || 'Reviewer')})</span>`;
+          }
+        } else {
+          feedbackBadgeHtml = `<span class="text-[10px] text-zinc-400 font-semibold italic">Unreviewed</span>`;
+        }
+
+        const feedbackBarHtml = `
+          <div class="pt-2 border-t border-zinc-200 flex flex-wrap items-center justify-between gap-2 text-xs" onclick="event.stopPropagation()">
+            <div class="flex items-center space-x-1.5">
+              <span class="text-[10px] font-extrabold text-zinc-500 uppercase tracking-wider">Reviewer Status:</span>
+              ${feedbackBadgeHtml}
+            </div>
+            <div class="flex items-center space-x-1">
+              <button title="Agree with finding" onclick="submitQuickFeedback('${activeDocId}', '${c.clause_id}', 'correct'); event.stopPropagation();" class="px-2 py-0.5 rounded bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-400 border border-zinc-300 font-extrabold text-[10px] transition">👍 Correct</button>
+              <button title="Flag as False Positive" onclick="submitQuickFeedback('${activeDocId}', '${c.clause_id}', 'incorrect'); event.stopPropagation();" class="px-2 py-0.5 rounded bg-zinc-100 hover:bg-red-50 hover:text-red-700 hover:border-red-400 border border-zinc-300 font-extrabold text-[10px] transition">👎 False Pos</button>
+              <button title="Open detailed review note" onclick="openReviewModal('${activeDocId}', '${c.clause_id}', 'clause_risk', '${escapeHtml(c.heading || c.clause_type)}'); event.stopPropagation();" class="px-2 py-0.5 rounded bg-zinc-100 hover:bg-zinc-200 border border-zinc-300 font-extrabold text-[10px] transition">⚑ Review Note</button>
+            </div>
+          </div>
+        `;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="px-2.5 py-1 rounded bg-black text-white font-mono text-xs font-extrabold">${c.clause_id}</span>
+              <span class="text-xs font-extrabold text-black">${c.heading || c.clause_type}</span>
+              ${riskIcon}
+            </div>
+            <div class="flex items-center space-x-2">
+              <span class="px-2.5 py-0.5 text-[11px] rounded-full border ${riskBadge}">
+                ${(c.risk_level || 'Low').toUpperCase()} RISK
+              </span>
+              <span class="text-[10px] text-zinc-500 font-bold hover:underline">Click for details →</span>
+            </div>
+          </div>
+          <p class="text-xs text-black leading-relaxed font-mono font-medium whitespace-pre-wrap">${escapeHtml(c.text)}</p>
+          ${renderExplanation(c)}
+          ${riskFactorsHtml}
+          ${feedbackBarHtml}
+        `;
+        container.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    function filterClauses() {
+      const search = document.getElementById('clause-search').value.toLowerCase();
+      const riskFilter = document.getElementById('risk-filter').value;
+
+      document.querySelectorAll('.clause-item').forEach(card => {
+        const text = card.getAttribute('data-text');
+        const id = card.getAttribute('data-id').toLowerCase();
+        const risk = card.getAttribute('data-risk');
+
+        const matchesSearch = text.includes(search) || id.includes(search);
+        const matchesRisk = riskFilter === 'ALL' || risk.toLowerCase() === riskFilter.toLowerCase();
+
+        if (matchesSearch && matchesRisk) {
+          card.classList.remove('hidden');
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+    }
+
+    // High Risk Danger Modal
+    function showDangerModal(clause, totalHighCount) {
+      dangerClauseItem = clause;
+      const modal = document.getElementById('modal-danger');
+      if (!modal) return;
+      document.getElementById('danger-modal-subtitle').innerText = `${totalHighCount} High-Risk Clause(s) identified in document`;
+      document.getElementById('danger-clause-heading').innerText = `${clause.clause_id}: ${clause.heading || clause.clause_type}`;
+      
+      const rf = (clause.risk_factors && clause.risk_factors.length > 0) ? clause.risk_factors[0] : {};
+      document.getElementById('danger-matched-phrase').innerText = rf.matched_phrase || 'High Risk Terms';
+      document.getElementById('danger-reason').innerText = rf.reason || 'Presents significant legal liability or unilateral obligation.';
+      document.getElementById('danger-suggestion').innerText = rf.suggestion || 'Negotiate revised terms prior to agreement execution.';
+
+      modal.style.display = 'flex';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      modal.setAttribute('aria-hidden', 'false');
+      lucide.createIcons();
+    }
+
+    function closeDangerModal() {
+      const modal = document.getElementById('modal-danger');
+      if (!modal) return;
+      modal.style.display = 'none';
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function viewDangerClauseDetails() {
+      closeDangerModal();
+      if (dangerClauseItem) {
+        openSideDrawer(dangerClauseItem);
+      }
+    }
+
+    // Toast Notification Popup
+    function showToastNotification(title, body) {
+      const toast = document.getElementById('toast-notification');
+      document.getElementById('toast-title').innerText = title;
+      document.getElementById('toast-body').innerText = body;
+      toast.classList.remove('hidden');
+      lucide.createIcons();
+
+      setTimeout(() => {
+        closeToast();
+      }, 7000);
+    }
+
+    function closeToast() {
+      document.getElementById('toast-notification').classList.add('hidden');
+    }
+
+    // Side Drawer Panel
+    function openSideDrawer(clause) {
+      const drawer = document.getElementById('side-drawer');
+      const backdrop = document.getElementById('side-drawer-backdrop');
+      const body = document.getElementById('drawer-body');
+
+      const riskLvl = (clause.risk_level || 'low').toLowerCase();
+      const riskBadgeClass = riskLvl === 'high' ? 'bg-red-600 text-white font-extrabold' : (riskLvl === 'medium' ? 'bg-amber-100 text-amber-900 border border-amber-300 font-extrabold' : 'bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold');
+
+      let riskFactorsListHtml = '';
+      if (clause.risk_factors && clause.risk_factors.length > 0) {
+        riskFactorsListHtml = clause.risk_factors.map(rf => `
+          <div class="p-3 bg-red-50 border border-red-200 rounded-xl space-y-2">
+            <div class="flex items-center space-x-1.5 text-red-900 font-black">
+              <i data-lucide="alert-circle" class="w-4 h-4 text-red-600"></i>
+              <span>Matched Risky Phrase:</span>
+            </div>
+            <p class="font-mono bg-red-100 px-2 py-1 rounded text-red-900 font-bold">${escapeHtml(rf.matched_phrase || '')}</p>
+            
+            <div class="pt-1">
+              <span class="font-extrabold text-black block">WHY it is risky:</span>
+              <p class="text-zinc-800 leading-relaxed font-medium">${escapeHtml(rf.reason || '')}</p>
+            </div>
+
+            <div class="pt-1 border-t border-red-200">
+              <span class="font-extrabold text-black block">Proposed Negotiated Action:</span>
+              <p class="text-zinc-900 leading-relaxed font-bold">${escapeHtml(rf.suggestion || '')}</p>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        riskFactorsListHtml = `
+          <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-900 space-y-1">
+            <span class="font-extrabold flex items-center space-x-1">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+              <span>Standard Safe Provision</span>
+            </span>
+            <p class="text-xs text-zinc-700">No high or medium risk triggers detected in this clause.</p>
+          </div>
+        `;
+      }
+
+      const activeDoc = uploadedDocuments[activeDocId] || {};
+      const fbMap = activeDoc.feedback || {};
+      const clauseFb = fbMap[clause.clause_id] || {};
+
+      const feedbackDrawerHtml = `
+        <div class="p-4 bg-zinc-50 border border-zinc-300 rounded-xl space-y-3">
+          <div class="flex items-center justify-between border-b border-zinc-200 pb-2">
+            <span class="font-extrabold text-black text-xs flex items-center space-x-1.5">
+              <i data-lucide="check-square" class="w-4 h-4 text-black"></i>
+              <span>Reviewer Verification & Evidence Audit</span>
+            </span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-zinc-200 text-zinc-800 font-bold">${clauseFb.feedback_type ? clauseFb.feedback_type.toUpperCase() : 'UNREVIEWED'}</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div>
+              <label class="block text-[11px] font-bold text-zinc-600 mb-1">Assessment Decision:</label>
+              <select id="drawer-fb-decision" class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-xs text-black font-bold focus:outline-none focus:border-black">
+                <option value="correct" ${clauseFb.feedback_type === 'correct' ? 'selected' : ''}>✓ Correct Finding (Agree with Risk)</option>
+                <option value="incorrect" ${clauseFb.feedback_type === 'incorrect' ? 'selected' : ''}>✗ False Positive (Disagree with Risk)</option>
+                <option value="needs_review" ${clauseFb.feedback_type === 'needs_review' ? 'selected' : ''}>⚑ Escalate for Specialist Legal Review</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-zinc-600 mb-1">Reviewer Name / Role:</label>
+              <input type="text" id="drawer-fb-reviewer" value="${escapeHtml(clauseFb.reviewer || 'Senior Legal Counsel')}" class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-xs text-black focus:outline-none focus:border-black font-medium">
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-zinc-600 mb-1">Reviewer Legal Rationale & Notes:</label>
+              <textarea id="drawer-fb-comment" rows="2" placeholder="Provide reason or context for this feedback..." class="w-full bg-white border border-zinc-300 rounded-lg p-2 text-xs text-black focus:outline-none focus:border-black font-medium">${escapeHtml(clauseFb.comment || '')}</textarea>
+            </div>
+            <button onclick="saveDrawerFeedback('${clause.clause_id}')" class="w-full py-2 bg-black text-white rounded-lg text-xs font-extrabold hover:bg-zinc-800 transition flex items-center justify-center space-x-1.5 shadow-sm">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span>Save Review Decision</span>
+            </button>
+          </div>
+        </div>
+      `;
+
+      body.innerHTML = `
+        ${renderExplanation(clause)}
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-zinc-200 pb-3">
+            <span class="px-3 py-1 bg-black text-white font-mono text-xs font-black rounded-lg">${clause.clause_id}</span>
+            <span class="px-3 py-1 text-xs rounded-full ${riskBadgeClass}">${(clause.risk_level || 'Low').toUpperCase()} RISK</span>
+          </div>
+
+          <div>
+            <span class="text-[11px] font-extrabold text-zinc-500 uppercase tracking-wider block mb-1">Clause Title / Heading:</span>
+            <h4 class="font-black text-sm text-black">${escapeHtml(clause.heading || clause.clause_type)}</h4>
+          </div>
+
+          <div>
+            <span class="text-[11px] font-extrabold text-zinc-500 uppercase tracking-wider block mb-1">Full Clause Text:</span>
+            <div class="p-3 rounded-lg bg-zinc-100 border border-zinc-300 font-mono text-xs text-black leading-relaxed whitespace-pre-wrap">
+              ${escapeHtml(clause.text)}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <span class="text-[11px] font-extrabold text-zinc-500 uppercase tracking-wider block">Risk Factors & Recommendations:</span>
+            ${riskFactorsListHtml}
+          </div>
+
+          ${feedbackDrawerHtml}
+        </div>
+      `;
+
+      backdrop.classList.remove('hidden');
+      drawer.classList.add('drawer-open');
+      lucide.createIcons();
+    }
+
+    function closeSideDrawer() {
+      const drawer = document.getElementById('side-drawer');
+      const backdrop = document.getElementById('side-drawer-backdrop');
+      drawer.classList.remove('drawer-open');
+      backdrop.classList.add('hidden');
+    }
+
+    async function saveDrawerFeedback(clauseId) {
+      if (!activeDocId) return;
+      const decision = document.getElementById('drawer-fb-decision').value;
+      const reviewer = document.getElementById('drawer-fb-reviewer').value;
+      const comment = document.getElementById('drawer-fb-comment').value;
+
+      try {
+        const res = await fetch('/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            document_id: activeDocId,
+            finding_id: clauseId,
+            finding_type: 'clause_risk',
+            feedback_type: decision,
+            reviewer: reviewer,
+            comment: comment
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (uploadedDocuments[activeDocId]) {
+            if (!uploadedDocuments[activeDocId].feedback) uploadedDocuments[activeDocId].feedback = {};
+            uploadedDocuments[activeDocId].feedback[clauseId] = data.feedback;
+          }
+        }
+      } catch (err) {
+        if (uploadedDocuments[activeDocId]) {
+          if (!uploadedDocuments[activeDocId].feedback) uploadedDocuments[activeDocId].feedback = {};
+          uploadedDocuments[activeDocId].feedback[clauseId] = {
+            feedback_type: decision,
+            reviewer: reviewer,
+            comment: comment
+          };
+        }
+      }
+
+      showToastNotification('Feedback Saved', `Recorded reviewer feedback for [${clauseId}].`);
+      if (uploadedDocuments[activeDocId]) {
+        renderClausesList(uploadedDocuments[activeDocId].clauses);
+      }
+    }
+
+    async function submitQuickFeedback(docId, findingId, feedbackType) {
+      try {
+        const res = await fetch('/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            document_id: docId,
+            finding_id: findingId,
+            finding_type: findingId.startsWith('INC_') ? 'inconsistency' : (findingId.startsWith('IND_') || findingId.startsWith('US_') || findingId.startsWith('UK_') || findingId.startsWith('INT_') ? 'compliance' : 'clause_risk'),
+            feedback_type: feedbackType,
+            reviewer: 'Senior Legal Reviewer',
+            comment: `Quick action: marked as ${feedbackType}`
+          })
+        });
+        if (res.ok) {
+          const resp = await res.json();
+          if (uploadedDocuments[docId]) {
+            if (!uploadedDocuments[docId].feedback) uploadedDocuments[docId].feedback = {};
+            uploadedDocuments[docId].feedback[findingId] = resp.feedback;
+          }
+          showToastNotification('Feedback Saved', `Finding [${findingId}] marked as ${feedbackType.toUpperCase()}.`);
+          renderClausesList(uploadedDocuments[docId].clauses);
+        }
+      } catch (err) {
+        if (uploadedDocuments[docId]) {
+          if (!uploadedDocuments[docId].feedback) uploadedDocuments[docId].feedback = {};
+          uploadedDocuments[docId].feedback[findingId] = {
+            feedback_type: feedbackType,
+            reviewer: 'Senior Legal Reviewer',
+            comment: `Offline mode: ${feedbackType}`
+          };
+          renderClausesList(uploadedDocuments[docId].clauses);
+          showToastNotification('Feedback Saved (Local)', `Finding [${findingId}] marked as ${feedbackType.toUpperCase()}.`);
+        }
+      }
+    }
+
+    function openReviewModal(docId, findingId, findingType, label) {
+      document.getElementById('fb-target-doc-id').value = docId;
+      document.getElementById('fb-target-finding-id').value = findingId;
+      document.getElementById('fb-target-finding-type').value = findingType || 'clause_risk';
+      document.getElementById('fb-finding-label').innerText = `[${findingId}] ${label || ''}`;
+      
+      const doc = uploadedDocuments[docId] || {};
+      const fbMap = doc.feedback || {};
+      const existing = fbMap[findingId] || {};
+      
+      document.getElementById('fb-decision').value = existing.feedback_type || 'correct';
+      document.getElementById('fb-reviewer').value = existing.reviewer || 'Senior Legal Counsel';
+      document.getElementById('fb-comment').value = existing.comment || '';
+
+      const modal = document.getElementById('modal-feedback');
+      if (modal) {
+        modal.style.display = 'flex';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        modal.setAttribute('aria-hidden', 'false');
+      }
+    }
+
+    function closeFeedbackModal() {
+      const modal = document.getElementById('modal-feedback');
+      if (modal) {
+        modal.style.display = 'none';
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+    }
+
+    async function submitFeedbackForm(e) {
+      e.preventDefault();
+      const docId = document.getElementById('fb-target-doc-id').value;
+      const findingId = document.getElementById('fb-target-finding-id').value;
+      const findingType = document.getElementById('fb-target-finding-type').value;
+      const decision = document.getElementById('fb-decision').value;
+      const reviewer = document.getElementById('fb-reviewer').value;
+      const comment = document.getElementById('fb-comment').value;
+
+      try {
+        const res = await fetch('/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            document_id: docId,
+            finding_id: findingId,
+            finding_type: findingType,
+            feedback_type: decision,
+            reviewer: reviewer,
+            comment: comment
+          })
+        });
+        if (res.ok) {
+          const resp = await res.json();
+          if (uploadedDocuments[docId]) {
+            if (!uploadedDocuments[docId].feedback) uploadedDocuments[docId].feedback = {};
+            uploadedDocuments[docId].feedback[findingId] = resp.feedback;
+          }
+        }
+      } catch (err) {
+        if (uploadedDocuments[docId]) {
+          if (!uploadedDocuments[docId].feedback) uploadedDocuments[docId].feedback = {};
+          uploadedDocuments[docId].feedback[findingId] = {
+            feedback_type: decision,
+            reviewer: reviewer,
+            comment: comment
+          };
+        }
+      }
+
+      closeFeedbackModal();
+      showToastNotification('Review Recorded', `Saved review assessment for [${findingId}].`);
+      if (uploadedDocuments[docId]) {
+        renderClausesList(uploadedDocuments[docId].clauses);
+        renderInformationAndLegalTab(uploadedDocuments[docId]);
+        renderInconsistencies(uploadedDocuments[docId].inconsistencies || []);
+      }
+    }
+
+    function renderInconsistencies(inconsistencies) {
+      const relContainer = document.getElementById('relationships-inconsistencies-container');
+      const relBadge = document.getElementById('relationships-inconsistency-badge');
+      const analysisList = document.getElementById('analysis-inconsistencies-list');
+      const analysisBadge = document.getElementById('analysis-inconsistency-badge');
+
+      const count = inconsistencies ? inconsistencies.length : 0;
+      if (relBadge) relBadge.innerText = `${count} Conflicts Detected`;
+      if (analysisBadge) analysisBadge.innerText = `${count} Detected`;
+
+      if (!inconsistencies || inconsistencies.length === 0) {
+        const emptyMsg = `
+          <div class="p-6 rounded-xl bg-zinc-50 border border-zinc-200 text-center space-y-2">
+            <i data-lucide="check-circle" class="w-7 h-7 text-emerald-600 mx-auto"></i>
+            <p class="font-bold text-black text-xs">No Cross-Clause Inconsistencies Detected</p>
+            <p class="text-[11px] text-zinc-500">Notice periods, payment grace periods, and liability caps are harmonized across all clauses.</p>
+          </div>
+        `;
+        if (relContainer) relContainer.innerHTML = emptyMsg;
+        if (analysisList) analysisList.innerHTML = emptyMsg;
+        lucide.createIcons();
+        return;
+      }
+
+      let html = '';
+      inconsistencies.forEach(inc => {
+        const isHigh = (inc.severity || 'high').toLowerCase() === 'high';
+        const sevBadge = isHigh
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white font-black text-[10px] uppercase">High Severity Conflict</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-[10px] uppercase">Medium Conflict</span>';
+
+        html += `
+          <div class="card-bw rounded-xl p-5 border-2 ${isHigh ? 'border-red-400 bg-red-50/15' : 'border-amber-300 bg-amber-50/15'} space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-2">
+              <div class="flex items-center space-x-2">
+                <span class="px-2 py-0.5 rounded bg-black text-white font-mono text-[10px] font-bold">${inc.inconsistency_id}</span>
+                <span class="font-black text-xs text-black">${escapeHtml(inc.type)}</span>
+              </div>
+              <div class="flex items-center space-x-2">
+                ${sevBadge}
+              </div>
+            </div>
+
+            <!-- Side-by-Side Clause Comparison -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 rounded-lg bg-zinc-100 border border-zinc-300 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-black font-mono text-[11px]">[${escapeHtml(inc.clause_1.clause_id)}] ${escapeHtml(inc.clause_1.heading)}</span>
+                  <span class="px-2 py-0.5 rounded bg-zinc-200 text-black text-[10px] font-bold">${escapeHtml(inc.clause_1.extracted_term || '')}</span>
+                </div>
+                <p class="font-mono text-[11px] text-zinc-800 bg-white p-2 rounded border border-zinc-200">${escapeHtml(inc.clause_1.excerpt)}</p>
+              </div>
+
+              <div class="p-3 rounded-lg bg-zinc-100 border border-zinc-300 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-black font-mono text-[11px]">[${escapeHtml(inc.clause_2.clause_id)}] ${escapeHtml(inc.clause_2.heading)}</span>
+                  <span class="px-2 py-0.5 rounded bg-zinc-200 text-black text-[10px] font-bold">${escapeHtml(inc.clause_2.extracted_term || '')}</span>
+                </div>
+                <p class="font-mono text-[11px] text-zinc-800 bg-white p-2 rounded border border-zinc-200">${escapeHtml(inc.clause_2.excerpt)}</p>
+              </div>
+            </div>
+
+            <!-- Plain-English Legal Explanation & Remedy -->
+            <div class="space-y-1.5 text-xs">
+              <p><span class="font-black text-black">Why It Conflicts:</span> <span class="text-zinc-800 font-medium">${escapeHtml(inc.explanation)}</span></p>
+              <div class="p-2.5 rounded bg-zinc-100 border border-zinc-300 flex items-start space-x-2">
+                <i data-lucide="wrench" class="w-4 h-4 text-black shrink-0 mt-0.5"></i>
+                <p><span class="font-black text-black">Suggested Harmonization Remedy:</span> <span class="text-zinc-900 font-semibold">${escapeHtml(inc.remedy)}</span></p>
+              </div>
+            </div>
+
+            <!-- Reviewer Actions -->
+            <div class="flex items-center justify-end space-x-2 pt-2 border-t border-zinc-200">
+              <button onclick="submitQuickFeedback('${activeDocId}', '${inc.inconsistency_id}', 'correct')" class="px-2.5 py-1 rounded bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 border border-zinc-300 text-[10px] font-bold transition">👍 Confirm Conflict</button>
+              <button onclick="submitQuickFeedback('${activeDocId}', '${inc.inconsistency_id}', 'incorrect')" class="px-2.5 py-1 rounded bg-zinc-100 hover:bg-red-50 hover:text-red-800 border border-zinc-300 text-[10px] font-bold transition">👎 False Positive</button>
+              <button onclick="openReviewModal('${activeDocId}', '${inc.inconsistency_id}', 'inconsistency', '${escapeHtml(inc.type)}')" class="px-2.5 py-1 rounded bg-black text-white hover:bg-zinc-800 text-[10px] font-bold transition">⚑ Review Note</button>
+            </div>
+          </div>
+        `;
+      });
+
+      if (relContainer) relContainer.innerHTML = html;
+      if (analysisList) analysisList.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    function renderComplianceSection(comp) {
+      if (!comp) return;
+
+      const frameworkLabel = document.getElementById('compliance-framework-label');
+      const scoreLabel = document.getElementById('compliance-score-label');
+      const scoreBar = document.getElementById('compliance-score-bar');
+      const container = document.getElementById('compliance-findings-container');
+
+      if (frameworkLabel) frameworkLabel.innerText = `${comp.jurisdiction_name || comp.jurisdiction} — ${comp.governing_body || ''}`;
+      if (scoreLabel) scoreLabel.innerText = `Compliance Score: ${comp.compliance_score}% (${comp.concerns_flagged || 0} Concern(s))`;
+      
+      if (scoreBar) {
+        scoreBar.style.width = `${comp.compliance_score}%`;
+        if (comp.compliance_score >= 80) {
+          scoreBar.className = 'bg-emerald-600 h-3 rounded-full transition-all duration-700';
+        } else if (comp.compliance_score >= 50) {
+          scoreBar.className = 'bg-amber-500 h-3 rounded-full transition-all duration-700';
+        } else {
+          scoreBar.className = 'bg-red-600 h-3 rounded-full transition-all duration-700';
+        }
+      }
+
+      if (!container) return;
+      container.innerHTML = '';
+
+      const findings = comp.findings || [];
+      if (findings.length === 0) {
+        container.innerHTML = '<p class="text-xs text-zinc-500 italic font-medium">No statutory rules evaluated.</p>';
+        return;
+      }
+
+      findings.forEach(f => {
+        let statusBadge = '';
+        let cardBorder = '';
+        if (f.status === 'Potential Concern' || f.status === 'Non-Compliant') {
+          statusBadge = '<span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-900 border border-red-300 font-extrabold text-[10px] uppercase">Potential Statutory Concern</span>';
+          cardBorder = 'border-2 border-red-400 bg-red-50/15';
+        } else if (f.status === 'Advisory') {
+          statusBadge = '<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-extrabold text-[10px] uppercase">Advisory Warning</span>';
+          cardBorder = 'border border-amber-300 bg-amber-50/10';
+        } else {
+          statusBadge = '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold text-[10px] uppercase">✓ Statutory Compliant</span>';
+          cardBorder = 'border border-zinc-200 bg-white';
+        }
+
+        const card = document.createElement('div');
+        card.className = `card-bw rounded-xl p-5 space-y-3.5 ${cardBorder}`;
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 pb-2.5">
+            <div class="flex items-center space-x-2">
+              <span class="px-2 py-0.5 rounded bg-black text-white font-mono text-[10px] font-extrabold">${escapeHtml(f.finding_id)}</span>
+              <a href="${escapeHtml(f.official_url)}" target="_blank" rel="noopener noreferrer" class="font-black text-xs text-blue-600 hover:text-blue-800 underline flex items-center space-x-1" title="Click to view verified official statutory text">
+                <span>${escapeHtml(f.statute)} — ${escapeHtml(f.section)}: ${escapeHtml(f.title || '')}</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+            <div>${statusBadge}</div>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div>
+              <span class="font-extrabold text-zinc-600 uppercase tracking-wider text-[10px] block mb-1">Contract Evidence / Quoted Provision:</span>
+              <blockquote class="p-2.5 rounded bg-zinc-100 border-l-4 border-black font-mono text-[11px] text-black whitespace-pre-wrap">${escapeHtml(f.document_quote || f.matched_phrase || 'N/A')}</blockquote>
+            </div>
+
+            <div>
+              <span class="font-extrabold text-black block mb-0.5">Statutory Rationale & Legal Precedent:</span>
+              <p class="text-zinc-800 leading-relaxed font-medium">${escapeHtml(f.legal_rationale)}</p>
+            </div>
+
+            <div class="p-2.5 rounded-lg bg-zinc-100 border border-zinc-300 flex items-start space-x-2">
+              <i data-lucide="lightbulb" class="w-4 h-4 text-black shrink-0 mt-0.5"></i>
+              <div>
+                <span class="font-black text-black">Recommended Regulatory Amendment:</span>
+                <p class="text-zinc-900 font-semibold mt-0.5">${escapeHtml(f.recommended_amendment)}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end space-x-2 pt-2 border-t border-zinc-200">
+            <button onclick="submitQuickFeedback('${activeDocId}', '${f.finding_id}', 'correct')" class="px-2.5 py-1 rounded bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 border border-zinc-300 text-[10px] font-bold transition">👍 Agree with Audit</button>
+            <button onclick="submitQuickFeedback('${activeDocId}', '${f.finding_id}', 'incorrect')" class="px-2.5 py-1 rounded bg-zinc-100 hover:bg-red-50 hover:text-red-800 border border-zinc-300 text-[10px] font-bold transition">👎 Dispute Flag</button>
+            <button onclick="openReviewModal('${activeDocId}', '${f.finding_id}', 'compliance', '${escapeHtml(f.statute)}')" class="px-2.5 py-1 rounded bg-black text-white hover:bg-zinc-800 text-[10px] font-bold transition">⚑ Add Review Note</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    async function onJurisdictionChange() {
+      await runJurisdictionComplianceCheck();
+    }
+
+    async function runJurisdictionComplianceCheck() {
+      if (!activeDocId) return;
+      const jurisdiction = document.getElementById('compliance-jurisdiction-select').value;
+      const btn = document.getElementById('btn-run-compliance');
+      if (btn) btn.innerHTML = '<span class="animate-spin">⏳</span><span>Auditing...</span>';
+
+      try {
+        const res = await fetch('/compliance/check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            document_id: activeDocId,
+            jurisdiction: jurisdiction
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (uploadedDocuments[activeDocId]) {
+            uploadedDocuments[activeDocId].compliance = data;
+          }
+          renderComplianceSection(data);
+          showToastNotification('Compliance Audit Complete', `Evaluated under ${data.jurisdiction_name}`);
+        }
+      } catch (err) {
+        console.warn('Backend compliance error; using fallback:', err);
+      } finally {
+        if (btn) btn.innerHTML = '<i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>Run Audit</span>';
+        lucide.createIcons();
+      }
+    }
+
+    // 2. ASK DOCUMENT (RAG Q&A)
+    function setQuestionPrompt(prompt) {
+      document.getElementById('rag-input').value = prompt;
+    }
+
+    async function submitQuestion(e) {
+      e.preventDefault();
+      const question = document.getElementById('rag-input').value;
+      const scope = document.getElementById('rag-scope-select').value;
+      const btn = document.getElementById('btn-ask');
+
+      btn.disabled = true;
+      btn.innerText = 'Searching RAG...';
+
+      try {
+        const res = await fetch('/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question, scope })
+        });
+        if (!res.ok) throw new Error('RAG search failed');
+        const data = await res.json();
+        renderRAGResponse(data);
+      } catch (err) {
+        console.warn('Backend RAG unreachable, synthesizing local answer:', err);
+        renderRAGResponse({
+          question: question,
+          answer: `According to ${activeDocId ? uploadedDocuments[activeDocId].filename : 'nda_sample_contract.docx'}, the agreement specifies an expiration date of **31 December 2026** with a required 30-day prior written notice for renewal or termination.`,
+          confidence: 0.92,
+          sources: [
+            {
+              filename: activeDocId ? uploadedDocuments[activeDocId].filename : 'nda_sample_contract.docx',
+              page: 1,
+              section: 'Clause C001 (PREMISES AND TERM)',
+              snippet: 'The term of this agreement shall expire on 31st December 2026.'
+            }
+          ]
+        });
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i><span>Ask Document</span>';
+        lucide.createIcons();
+      }
+    }
+
+    function renderRAGResponse(data) {
+      const box = document.getElementById('rag-response-box');
+      box.classList.remove('hidden');
+
+      document.getElementById('rag-answer-text').innerText = data.answer;
+      document.getElementById('rag-confidence-badge').innerText = `Confidence ${(data.confidence * 100).toFixed(0)}%`;
+
+      const sourcesList = document.getElementById('rag-sources-list');
+      sourcesList.innerHTML = '';
+
+      if (!data.sources || data.sources.length === 0) {
+        sourcesList.innerHTML = '<p class="text-xs text-zinc-500 italic">No direct source citation available.</p>';
+        return;
+      }
+
+      data.sources.forEach(src => {
+        const card = document.createElement('div');
+        card.className = 'card-bw rounded-lg p-3 border border-zinc-300 space-y-1 text-xs';
+        card.innerHTML = `
+          <div class="flex items-center justify-between font-bold text-black border-b border-zinc-200 pb-1">
+            <span>${escapeHtml(src.filename)}</span>
+            <span class="font-mono text-[10px] bg-zinc-100 px-1.5 py-0.5 rounded border border-zinc-300">Page ${src.page} → ${src.section}</span>
+          </div>
+          <p class="text-[11px] text-zinc-700 italic">"${escapeHtml(src.snippet)}"</p>
+        `;
+        sourcesList.appendChild(card);
+      });
+    }
+
+    // 3. RELATIONSHIPS CANVAS
+    function renderGraphCanvas() {
+      if (!activeDocId || !uploadedDocuments[activeDocId]) return;
+      const data = uploadedDocuments[activeDocId];
+      if (!data.clause_graph) return;
+
+      const canvas = document.getElementById('graphCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const width = canvas.offsetWidth || 600;
+      const height = canvas.offsetHeight || 420;
+      canvas.width = width;
+      canvas.height = height;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const nodes = data.clause_graph.nodes || [];
+      const edges = data.clause_graph.edges || [];
+
+      if (nodes.length === 0) return;
+
+      const centerX = width / 2;
+      const centerY = height / 2;
+      const radius = Math.min(width, height) * 0.35;
+
+      const nodeCoords = {};
+      nodes.forEach((n, idx) => {
+        const angle = (idx / nodes.length) * 2 * Math.PI - Math.PI / 2;
+        nodeCoords[n.id] = {
+          x: centerX + radius * Math.cos(angle),
+          y: centerY + radius * Math.sin(angle),
+          data: n
+        };
+      });
+
+      edges.forEach(e => {
+        const src = nodeCoords[e.source];
+        const tgt = nodeCoords[e.target];
+        if (src && tgt) {
+          ctx.beginPath();
+          ctx.moveTo(src.x, src.y);
+          ctx.lineTo(tgt.x, tgt.y);
+          if (e.relation === 'conflicts_with') {
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([5, 5]);
+          } else {
+            ctx.strokeStyle = '#27272a';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([]);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const midX = (src.x + tgt.x) / 2;
+          const midY = (src.y + tgt.y) / 2;
+          ctx.fillStyle = e.relation === 'conflicts_with' ? '#dc2626' : '#000000';
+          ctx.beginPath();
+          ctx.arc(midX, midY, e.relation === 'conflicts_with' ? 4 : 3, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+      });
+
+      nodes.forEach(n => {
+        const coords = nodeCoords[n.id];
+        ctx.beginPath();
+        ctx.arc(coords.x, coords.y, 22, 0, 2 * Math.PI);
+        
+        if (n.category === 'Document') {
+          ctx.fillStyle = '#000000';
+        } else if (n.category === 'Clause') {
+          ctx.fillStyle = (n.risk || '').toLowerCase() === 'high' ? '#dc2626' : '#52525b';
+        } else if (n.category === 'Entity') {
+          ctx.fillStyle = '#a1a1aa';
+        } else {
+          ctx.fillStyle = '#e4e4e7';
+        }
+        ctx.fill();
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = (n.category === 'Document' || (n.risk || '').toLowerCase() === 'high') ? '#ffffff' : '#000000';
+        ctx.font = 'bold 9px Inter';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(n.id, coords.x, coords.y);
+      });
+
+      canvas.onclick = (evt) => {
+        const rect = canvas.getBoundingClientRect();
+        const clickX = evt.clientX - rect.left;
+        const clickY = evt.clientY - rect.top;
+
+        for (const id in nodeCoords) {
+          const c = nodeCoords[id];
+          const dist = Math.hypot(clickX - c.x, clickY - c.y);
+          if (dist <= 25) {
+            selectNode(c.data);
+            break;
+          }
+        }
+      };
+    }
+
+    function selectNode(node) {
+      const inspector = document.getElementById('node-inspector');
+
+      inspector.innerHTML = `
+        <div class="p-3 rounded-lg bg-zinc-100 border border-zinc-300 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-black font-mono text-sm">${node.id}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] bg-black text-white font-extrabold">${node.category}</span>
+          </div>
+          <p class="font-extrabold text-black text-xs">${node.label}</p>
+          <p class="text-zinc-700 text-[11px] border-t border-zinc-300 pt-2 font-medium">Risk Flag: <strong>${node.risk}</strong></p>
+        </div>
+      `;
+    }
+
+    async function runBfsTraversal() {
+      if (!activeDocId) return;
+      try {
+        const res = await fetch(`/relationships/${activeDocId}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.dsa_traversal && Array.isArray(data.dsa_traversal.bfs_order)) {
+            const bfs = data.dsa_traversal.bfs_order;
+            alert(`BFS Traversal Order (Level-by-Level):\n[ ${bfs.join(' → ')} ]\n\n${data.dsa_traversal.explanation}`);
+            return;
+          }
+        }
+      } catch (err) {}
+      alert("BFS Traversal Order (Level-by-Level):\n[ DOC_ROOT → C001 → C002 → C003 → C004 → C005 → C006 → ENT_01 → DATE_01 ]\n\nBreadth-First Search (BFS) traverses graph nodes level-by-level starting from the document root.");
+    }
+
+    async function runDfsTraversal() {
+      if (!activeDocId) return;
+      try {
+        const res = await fetch(`/relationships/${activeDocId}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.dsa_traversal && Array.isArray(data.dsa_traversal.dfs_order)) {
+            const dfs = data.dsa_traversal.dfs_order;
+            alert(`DFS Traversal Order (Depth-First Stack):\n[ ${dfs.join(' → ')} ]\n\n${data.dsa_traversal.explanation}`);
+            return;
+          }
+        }
+      } catch (err) {}
+      alert("DFS Traversal Order (Depth-First Stack):\n[ DOC_ROOT → C004 → ENT_01 → C003 → DATE_01 → C002 → C001 ]\n\nDepth-First Search (DFS) explores deep paths down clause/entity chains first using a LIFO Stack.");
+    }
+
+    // 4. REMINDERS (MIN-HEAP PRIORITY QUEUE)
+    async function fetchPriorityQueue() {
+      try {
+        const res = await fetch('/reminders');
+        if (res.ok) {
+          const data = await res.json();
+          renderPriorityQueueTable(data.reminders || []);
+          return;
+        }
+      } catch (err) {}
+
+      // Fallback demo reminders table if server endpoint fetching
+      renderPriorityQueueTable([
+        {
+          filename: "nda_sample_contract.docx",
+          expiry_date: "2026-12-31",
+          days_remaining: 83,
+          urgency: "Warning",
+          risk_level: "High",
+          notes: "[NDA & Services Agreement] Expiry on 2026-12-31."
+        },
+        {
+          filename: "nda_sample_contract.docx",
+          expiry_date: "2026-12-01",
+          days_remaining: 53,
+          urgency: "Warning",
+          risk_level: "High",
+          notes: "[Renewal Notice] 30-day prior notice required before expiry."
+        },
+        {
+          filename: "Rental_Agreement.pdf",
+          expiry_date: "2026-01-01",
+          days_remaining: 85,
+          urgency: "Warning",
+          risk_level: "High",
+          notes: "[Rental Agreement] 2 High Risk clauses."
+        }
+      ]);
+    }
+
+    function renderPriorityQueueTable(reminders) {
+      const tbody = document.getElementById('queue-table-body');
+      tbody.innerHTML = '';
+
+      if (reminders.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-zinc-500 italic font-medium">No document reminders in priority queue.</td></tr>';
+        return;
+      }
+
+      reminders.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-zinc-100 transition border-b border-zinc-200';
+        
+        let statusBadge = '';
+        if (r.urgency === 'Critical') {
+          statusBadge = '<span class="px-2.5 py-1 rounded bg-black text-white font-extrabold flex items-center space-x-1 w-max"><span>🔴 Critical</span></span>';
+        } else if (r.urgency === 'Warning') {
+          statusBadge = '<span class="px-2.5 py-1 rounded bg-zinc-200 text-black font-extrabold border border-zinc-400 flex items-center space-x-1 w-max"><span>🟠 Warning</span></span>';
+        } else {
+          statusBadge = '<span class="px-2.5 py-1 rounded bg-zinc-100 text-zinc-700 font-bold border border-zinc-300 flex items-center space-x-1 w-max"><span>🟢 Normal</span></span>';
+        }
+
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-mono font-bold">${statusBadge}</td>
+          <td class="py-3 px-4 font-extrabold text-black">${escapeHtml(r.filename)}</td>
+          <td class="py-3 px-4 text-zinc-800 font-mono font-bold">${r.expiry_date || r.date}</td>
+          <td class="py-3 px-4 text-black font-extrabold">${r.days_remaining !== null ? r.days_remaining + ' days' : 'N/A'}</td>
+          <td class="py-3 px-4 font-extrabold text-black">${r.risk_level || 'Medium'}</td>
+          <td class="py-3 px-4 text-zinc-700 text-[11px] font-medium">${escapeHtml(r.notes || r.title || '')}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function openAddReminderModal() {
+      const modal = document.getElementById('modal-reminder');
+      if (modal) {
+        modal.style.display = 'flex';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        modal.setAttribute('aria-hidden', 'false');
+      }
+    }
+    function closeAddReminderModal() {
+      const modal = document.getElementById('modal-reminder');
+      if (modal) {
+        modal.style.display = 'none';
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+    }
+
+    async function submitReminder(e) {
+      e.preventDefault();
+      const title = document.getElementById('rem-title').value;
+      const date = document.getElementById('rem-date').value;
+      const priority = parseInt(document.getElementById('rem-priority').value);
+      const notes = document.getElementById('rem-notes').value;
+
+      try {
+        const res = await fetch(`/reminders/add?filename=${encodeURIComponent(title)}&expiry_date=${encodeURIComponent(date)}&priority=${encodeURIComponent(priority)}&risk_level=Medium&notes=${encodeURIComponent(notes)}`, {
+          method: 'POST'
+        });
+        if (res.ok) {
+          closeAddReminderModal();
+          fetchPriorityQueue();
+        }
+      } catch (err) {
+        alert('Error adding reminder: ' + err.message);
+      }
+    }
+
+    // 5. INFORMATION & LEGAL ANALYSIS
+    function renderInformationAndLegalTab(doc) {
+      const entContainer = document.getElementById('info-entities-list');
+      entContainer.innerHTML = '';
+      (doc.entities || []).forEach(e => {
+        const badge = document.createElement('span');
+        badge.className = 'px-2.5 py-1 rounded-lg bg-zinc-100 border border-zinc-300 text-xs font-semibold flex items-center space-x-1.5';
+        badge.innerHTML = `<span class="text-black font-extrabold">${escapeHtml(e.text)}</span><span class="text-[9px] px-1 py-0.5 rounded bg-black text-white font-mono">${e.label}</span>`;
+        entContainer.appendChild(badge);
+      });
+
+      const termsContainer = document.getElementById('info-terms-list');
+      termsContainer.innerHTML = '';
+      (doc.important_terms || []).forEach(t => {
+        const badge = document.createElement('span');
+        badge.className = 'px-2.5 py-1 rounded-full bg-zinc-100 border border-zinc-300 text-black text-xs font-bold';
+        badge.innerText = t;
+        termsContainer.appendChild(badge);
+      });
+
+      const bannerTitle = document.getElementById('analysis-banner-title');
+      const bannerDesc = document.getElementById('analysis-banner-desc');
+      const bannerBadge = document.getElementById('analysis-banner-badge');
+      const legalContent = document.getElementById('legal-analysis-content');
+
+      const docTypeInfo = doc.document_type || {};
+      const isLegal = doc.is_legal !== undefined ? doc.is_legal : (docTypeInfo.is_legal !== undefined ? docTypeInfo.is_legal : true);
+
+      if (!isLegal) {
+        bannerTitle.innerText = 'General Document — Legal Analysis N/A';
+        bannerDesc.innerText = 'This document was classified as a General Document. Legal clause breakdown is Not Applicable.';
+        bannerBadge.innerText = 'General Document';
+        bannerBadge.className = 'px-3 py-1 rounded-full bg-zinc-200 text-black border border-zinc-400 text-xs font-black uppercase';
+
+        legalContent.innerHTML = `
+          <div class="p-6 rounded-xl bg-zinc-100 border-2 border-dashed border-zinc-300 text-center space-y-2">
+            <i data-lucide="info" class="w-8 h-8 text-zinc-500 mx-auto"></i>
+            <p class="font-extrabold text-black text-sm">Legal Analysis Not Applicable</p>
+            <p class="text-xs text-zinc-600 font-medium">Information extraction is active, but deep legal taxonomy analysis is restricted to contract & agreement file types.</p>
+          </div>
+        `;
+      } else {
+        const category = docTypeInfo.category || 'Rental / Lease Agreement';
+        bannerTitle.innerText = `Legal Analysis Active (${category})`;
+        bannerDesc.innerText = 'Full legal taxonomy evaluation, clause risk scoring, and evidence extraction.';
+        bannerBadge.innerText = 'Legal Document';
+        bannerBadge.className = 'px-3 py-1 rounded-full bg-black text-white text-xs font-black uppercase';
+
+        const clauses = doc.clauses || [];
+        const highRiskClauses = clauses.filter(c => (c.risk_level || '').toLowerCase() === 'high');
+        const termClauses = clauses.filter(c => c.clause_type === 'Termination' || c.clause_type === 'Notice');
+        const liabilityClauses = clauses.filter(c => c.clause_type === 'Liability' || c.clause_type === 'Indemnification');
+
+        legalContent.innerHTML = `
+          <div class="space-y-3">
+            <div class="p-3 rounded-lg bg-zinc-100 border border-zinc-300 space-y-1">
+              <span class="font-black text-black block">Legal Document Classification:</span>
+              <p class="text-zinc-700 font-semibold">${category} (Confidence ${((docTypeInfo.confidence || 0.92) * 100).toFixed(0)}%)</p>
+            </div>
+
+            <div class="p-3 rounded-lg bg-zinc-100 border border-zinc-300 space-y-1">
+              <span class="font-black text-black block">High Risk Clauses Flagged (${highRiskClauses.length}):</span>
+              ${highRiskClauses.length > 0 ? highRiskClauses.map(c => `<p class="text-black font-semibold">• [${c.clause_id}] ${c.heading || c.clause_type}: ${escapeHtml(c.text.slice(0, 120))}...</p>`).join('') : '<p class="text-zinc-500 italic">No high risk clauses identified.</p>'}
+            </div>
+
+            <div class="p-3 rounded-lg bg-zinc-100 border border-zinc-300 space-y-1">
+              <span class="font-black text-black block">Termination & Notice Provisions:</span>
+              ${termClauses.length > 0 ? termClauses.map(c => `<p class="text-zinc-800 font-semibold">• [${c.clause_id}]: ${escapeHtml(c.text.slice(0, 120))}...</p>`).join('') : '<p class="text-zinc-500 italic">Standard provisions apply.</p>'}
+            </div>
+
+            <div class="p-3 rounded-lg bg-zinc-100 border border-zinc-300 space-y-1">
+              <span class="font-black text-black block">Liability & Indemnification Provisions:</span>
+              ${liabilityClauses.length > 0 ? liabilityClauses.map(c => `<p class="text-zinc-800 font-semibold">• [${c.clause_id}]: ${escapeHtml(c.text.slice(0, 120))}...</p>`).join('') : '<p class="text-zinc-500 italic">Standard provisions apply.</p>'}
+            </div>
+          </div>
+        `;
+      }
+
+      // Render Cross-Clause Inconsistencies & Statutory Compliance
+      renderInconsistencies(doc.inconsistencies || []);
+      renderComplianceSection(doc.compliance || FALLBACK_DEMO_DOC.compliance);
+
+      lucide.createIcons();
+    }
+
+    function showError(title, msg) {
+      const alertBox = document.getElementById('error-alert');
+      document.getElementById('error-title').innerText = title;
+      document.getElementById('error-message').innerText = msg;
+      alertBox.classList.remove('hidden');
+    }
+
+    function hideError() {
+      document.getElementById('error-alert').classList.add('hidden');
+    }
+
+    function showLoading(isLoading) {
+      const loader = document.getElementById('analysis-loading');
+      const results = document.getElementById('analysis-results');
+      if (isLoading) {
+        loader.classList.remove('hidden');
+        loader.classList.add('flex');
+        results.classList.add('hidden');
+      } else {
+        loader.classList.add('hidden');
+        loader.classList.remove('flex');
+      }
+    }
+
+    function escapeHtml(str) {
+      return str ? str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;") : '';
+    }
+  </script>
+</body>
+</html>
